@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android' version '1.9.24'
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+android {
+    namespace 'org.vosk.demo'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "org.vosk.demo"
+        minSdk 26
+        targetSdk 36
+        versionCode 5
+        versionName "4.135.83666"
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+
+    packagingOptions {
+        pickFirst '**/libc++_shared.so'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'net.java.dev.jna:jna:5.18.1@aar'
+    implementation 'com.alphacephei:vosk-android:0.3.75@aar'
+    implementation 'ai.moonshine:moonshine-voice:0.1.6'
+    implementation files('libs/sherpa-onnx-static-link-onnxruntime-2.0.3.aar')
+}
