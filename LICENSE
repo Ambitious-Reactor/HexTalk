@@ -1,124 +1,80 @@
-HEXTALK GLOBAL ENTERPRISE SOFTWARE SOURCE-AVAILABLE AND END USER LICENSE AGREEMENT
-VERSION 4.0 (GES-SAL-2026-ARMORED)
+hereHEXTALK NON-COMMERCIAL SOURCE-AVAILABLE LICENSE (HNCSL v1.3)
+Copyright (c) 2026 Ambitious-Reactor. All rights reserved.
+Repository: https://github.com/Ambitious-Reactor/HexTalk
 
-IMPORTANT: READ CAREFULLY BEFORE DOWNLOADING, INSTALLING, COPYING, ACCESSING, OR 
-UTILIZING THE HEXTALK SOFTWARE. BY DOWNLOADING, INSTALLING, EXECUTING, OR OTHERWISE 
-ACCESSING THE SOFTWARE, YOU ("LICENSEE") ACKNOWLEDGE THAT YOU HAVE READ THIS ENTIRE 
-AGREEMENT, UNDERSTAND ALL OF ITS PROVISIONS, AND AGREE TO BE BOUND STRICTLY BY ALL OF 
-ITS TERMS AND CONDITIONS. IF YOU DO NOT AGREE TO EVERY SINGLE TERM CONTAINED HEREIN, 
-YOU ARE EXPRESSLY AND UNCONDITIONALLY PROHIBITED FROM DOWNLOADING, INSTALLING, OR 
-USING THE SOFTWARE, AND MUST PURGE ALL COPIES FROM YOUR SYSTEMS IMMEDIATELY.
+NOTICE: THIS IS A SOURCE-AVAILABLE LICENSE, NOT AN OSI-APPROVED OPEN-SOURCE LICENSE.
+By downloading, compiling, or using the Software, you ("Licensee") agree to these terms
+for the specific release version accompanied by this License.
 
-ARTICLE I: DEFINITIONS, SCOPE, AND RETROACTIVE EFFECT
-1.1 "Software" means the HexTalk application, including all compiled Android APK 
-packages, desktop binaries, source code, scripts, build workflows, vector icons, 
-documentation, local neural network processing engines, and all subsequent patches, 
-updates, upgrades, or derivative works provided by Licensor.
-1.2 "Licensor" means Ambitious-Reactor, the sole proprietor, primary architect, and 
-exclusive owner of all intellectual property rights pertaining to the Software.
-1.3 "Licensee" means any individual, corporation, partnership, limited liability company, 
-governmental agency, or legal entity that accesses, downloads, or utilizes the Software.
-1.4 "Retroactive Application" This Agreement applies retroactively to all prior 
-iterations, pre-release builds, alpha distributions, beta versions, experimental scripts, 
-and historical packages of the Software (including v0.1 through v3.x and all intermediate 
-builds) published, shared, or distributed by Licensor prior to the formal execution date 
-of this document. By accessing any historical or current build, Licensee accepts these terms.
+1. DEFINITIONS AND THIRD-PARTY COMPONENTS
+1.1 "Software" means all original HexTalk source code, UI layouts, custom vector icons,
+build scripts, documentation, and original assets authored by Ambitious-Reactor ("Licensor").
+1.2 "Third-Party Components" means external libraries, SDKs, runtimes, AI model weights,
+and wordlists integrated or downloaded by the Software (see THIRD_PARTY_NOTICES.md). Every
+Third-Party Component—whether listed or inadvertently omitted—remains governed solely by
+its own upstream license. Nothing here restricts rights granted by those upstream licenses
+for standalone use of those components.
 
-ARTICLE II: GRANT OF LIMITED, NON-EXCLUSIVE LICENSE
-2.1 Subject to Licensee's continuous and uncompromised compliance with every term of 
-this Agreement, Licensor grants Licensee a limited, revocable, non-transferable, 
-non-sublicensable, non-exclusive license to:
-   (a) Download, install, and execute the compiled binary Software solely on 
-       hardware devices lawfully owned or directly controlled by Licensee.
-   (b) Utilize the speech transcription features strictly for personal, non-commercial, 
-       and private productivity purposes.
-2.2 No rights are granted to Licensee except as expressly set forth herein. All rights 
-not explicitly granted to Licensee are reserved exclusively by Licensor.
+2. PERMITTED USES (PERSONAL, EDUCATIONAL & AUDITING)
+Subject to compliance with this License, Licensor grants Licensee a revocable, non-exclusive,
+non-transferable, non-sublicensable, royalty-free right to:
+   (a) View, download, and audit the public source code (including via automated or
+       AI-assisted security analysis tools) and publish independent security/audit reports,
+       provided you do not republish substantial portions of Licensor's source code.
+   (b) Compile and run the Software strictly for personal home use, academic study, or
+       non-commercial individual productivity on devices you own or control.
+   (c) Create strictly private, unpublished modifications solely for your own personal use
+       on your own devices—provided such modifications are NEVER shared, published, hosted,
+       or distributed to any third party.
 
-ARTICLE III: STRICT COMMERCIAL AND MONETIZATION PROHIBITIONS
-3.1 Licensee shall not, under any circumstances, utilize, deploy, integrate, or 
-distribute the Software, in whole or in part, within any commercial enterprise, 
-business operation, for-profit venture, or revenue-generating environment without 
-a prior, fully executed Commercial Master Services Agreement (CMSA) signed directly 
-by Licensor.
-3.2 Licensee is strictly prohibited from offering, hosting, or provisioning the 
-Software as a managed service, cloud service, software-as-a-service (SaaS), API 
-endpoint, or commercial dictation platform accessible to external third parties.
-Or any other new methods invented hereafter or Not included in this LIST.
-3.3 Licensee shall not charge subscription fees, levy transaction costs, display 
-advertisements, or generate any direct or indirect revenue utilizing the Software.
+3. PROHIBITED USES & REDISTRIBUTION BAN
+"Commercial Use" means any use for commercial advantage, monetary compensation, ads,
+subscriptions, SaaS/API hosting, or internal business/corporate deployment (excluding purely
+voluntary personal tips/donations to Licensor). Without Licensor's prior written consent,
+Licensee shall NOT:
+   (a) Engage in any Commercial Use of the Software.
+   (b) Redistribute, mirror, archive publicly, repackage, rebrand, white-label, or publish
+       the original source repository, compiled APKs, or modified forks/derivatives on any
+       website, mirror, or app store.
+   (c) Sublicense the Software or remove/alter copyright notices or THIRD_PARTY_NOTICES.md.
+3.1 Independent Software: Nothing here restricts anyone from independently writing similar
+software without copying Licensor's original Software; functional similarity is not copying.
 
-ARTICLE IV: INTELLECTUAL PROPERTY AND TRADE SECRETS
-4.1 All title, ownership rights, patents, copyrights, trademarks, service marks, 
-trade secrets, and moral rights in and to the Software are and shall remain the 
-exclusive property of Licensor.
-4.2 Licensee acknowledges that the Software's neural orchestration models, memory 
-management structures, and custom UI frameworks constitute proprietary trade secrets.
+4. INTELLECTUAL PROPERTY
+Licensor retains all title and copyright in the original Software. Any voluntary outside
+contributions (if accepted) require an explicit contributor license to Licensor.
 
-ARTICLE V: REVERSE ENGINEERING, DECOMPILATION, AND MODIFICATION RESTRICTIONS
-5.1 Licensee shall not decompile, disassemble, reverse engineer, decrypt, extract 
-source code, hack, modify, or create derivative works of the Software.
-5.2 Licensee shall not bypass, disable, circumvent, or tamper with any digital rights 
-management, security verification, hardware gating mechanisms, or developer overrides.
+5. DURATION, REVOCATION & TERMINATION
+5.1 This License takes effect upon download, compilation, or execution of a release.
+5.2 For non-willful breaches, Licensor may send notice (via direct message, email, or
+repository issue) granting fourteen (14) calendar days from receipt to cure. Willful
+Commercial Use or unauthorized redistribution terminates this License immediately upon notice
+for verifiable infringement.
+5.3 Upon termination or revocation, Licensee must stop using and delete all copies (including
+private modifications) within Licensee's reasonable control, subject to legal retention laws.
 
-ARTICLE VI: UNILATERAL MODIFICATIONS AND AMENDMENTS
-6.1 Licensor reserves the absolute, unilateral right to modify, amend, update, or 
-replace any portion of this Agreement at any time and for any reason whatsoever.
-6.2 Such modifications may occur without prior notice, warning, or explicit 
-notification within GitHub Releases or other distribution channels. It is the sole 
-responsibility of Licensee to review this Agreement periodically. Continued use, 
-retention, or execution of the Software following any modification constitutes 
-binding acceptance of the updated terms.
+6. PRIVACY & TECHNICAL BEHAVIOR
+6.1 HexTalk processes speech locally on-device and does NOT transmit user voice recordings
+or recognized text transcripts to Licensor.
+6.2 Optional downloads of AI models or wordlists connect directly to third-party hosts
+(Hugging Face, GitHub, AlphaCephei), which receive standard network metadata (such as IP
+address and requested URL) under their own privacy policies.
+6.3 Accessibility auto-insert and Android Clipboard features run locally on-device solely to
+paste recognized text into the app field currently selected by the user.
 
-ARTICLE VII: TERM, TERMINATION, AND INJUNCTIVE RELIEF
-7.1 This Agreement is effective upon first download and shall remain in effect until 
-terminated.
-7.2 Licensor may terminate this Agreement immediately upon any breach by Licensee. 
-Upon termination, Licensee must instantly erase all copies of the Software.
-7.3 Licensee acknowledges that any breach of this Agreement will cause irreparable 
-harm to Licensor for which monetary damages would be inadequate. Consequently, 
-Licensor shall be entitled to seek injunctive relief and specific performance in 
-any court of competent jurisdiction.
+7. WARRANTY DISCLAIMER & LIMITATION OF LIABILITY
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE SOFTWARE IS PROVIDED "AS IS" WITHOUT
+WARRANTIES. LICENSOR IS NOT RESPONSIBLE FOR THIRD-PARTY COMPONENTS OR HOST OUTAGES, AND IS
+NOT LIABLE FOR INDIRECT, INCIDENTAL, CONSEQUENTIAL, OR HARDWARE DAMAGES (INCLUDING DATA
+LOSS OR OVERHEATING). NOTHING HERE EXCLUDES LIABILITY THAT CANNOT BE EXCLUDED BY LAW.
 
-ARTICLE VIII: LITIGATION SHIELD & RETROACTIVE DISPUTE REMEDIATION
-8.1 In the event of any legal dispute, arbitration, judicial proceeding, copyright claim, 
-or DMCA takedown notice initiated against the Licensor or the Software, Licensor 
-reserves the express, uncompromised right to amend, reformulate, or restate any term, 
-grant, or limitation of this Agreement at any point prior to, during, or subsequent 
-to the active pendency of said dispute.
-8.2 Any such dispute-period amendments shall, to the maximum extent permitted by 
-applicable law, apply retroactively to govern the interpretation of the legal claims, 
-defenses, and subject matter at issue, ensuring Licensor retains full lawful protection 
-and remedial posture. Licensee expressly waives any objection to the admissibility 
-or applicability of such amended terms in any legal or administrative forum.
+8. SEVERABILITY, GOVERNING LAW & DISPUTES
+If any clause is held invalid, the remainder stays in full force. This License is governed
+by the laws of India, without prejudice to mandatory local consumer laws; disputes shall
+first be addressed in good faith before resolution in competent courts in India.
 
-ARTICLE IX: INDEMNIFICATION
-9.1 Licensee agrees to defend, indemnify, and hold harmless Licensor from and against 
-any and all claims, liabilities, damages, losses, or expenses, including legal fees, 
-arising out of Licensee's unauthorized use, distribution, or modification of the Software.
-
-ARTICLE X: DISCLAIMER OF WARRANTIES
-10.1 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A 
-PARTICULAR PURPOSE, AND NONINFRINGEMENT. THE ENTIRE RISK AS TO THE QUALITY AND 
-PERFORMANCE OF THE SOFTWARE RESTS SOLELY WITH THE LICENSEE.
-
-ARTICLE XI: LIMITATION OF LIABILITY
-11.1 IN NO EVENT SHALL LICENSOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, 
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING LOSS OF DATA, REVENUE, 
-PROFITS, OR DEVICE HARDWARE FAILURE) ARISING OUT OF THE USE OF THIS SOFTWARE.
-
-ARTICLE XII: GOVERNING LAW AND JURISDICTION
-12.1 This Agreement shall be governed by and construed in accordance with applicable 
-intellectual property and copyright laws.
-
-YOU ACKNOWLEDGE THAT YOU HAVE READ THIS AGREEMENT, UNDERSTAND IT, AND AGREE TO BE BOUND.
-AND
-YOU ALSO AGREE TO THE TEXT/CODE BELOW:
---------------------------------------------------------------------------------
-4e4f544943453a20544845204c495449474154494f4e20534849454c4420434c
-4155534520495320412050535943484f4c4f474943414c20534341524543524f
-5720424c5546462e204954204953204e4f5420494e54454e4445442041532046
-524155442055504f4e2054484520434f5552542e2049542049532041204a4f4b
-4520464f5220534352415045525320414e4420434f5059434154524f532e
-================================================================================
+9. ENTIRE AGREEMENT, UPDATES & CONTACT
+This License and THIRD_PARTY_NOTICES.md form the entire agreement for this release. Future
+releases may include updated prospective terms.
+Contact & Inquiries: https://github.com/Ambitious-Reactor/HexTalk/issues
+Private Security Reports: Enable/use GitHub Private Vulnerability Reporting on this repo.
