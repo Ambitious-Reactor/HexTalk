@@ -14,8 +14,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 class StudioEngine(private val ctx: Context) {
-    fun interface ProgressCb
-     fun interface AmpCb { fun onAmp(level: Float) }{ fun onProgress(msg: String) }
+    fun interface ProgressCb { fun onProgress(msg: String) }
+    fun interface AmpCb { fun onAmp(level: Float) }
 
     private val legDir = File(ctx.filesDir, "nvidia_parakeet_int8")
     private val ultDir = File(ctx.filesDir, "nvidia_parakeet_fp32")
@@ -70,7 +70,6 @@ class StudioEngine(private val ctx: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    @SuppressLint("MissingPermission")
     fun startRecording(useRam: Boolean, onAmp: AmpCb?) {
         activeRamMode = useRam
         if (pcmFile.exists()) pcmFile.delete()
@@ -97,26 +96,6 @@ class StudioEngine(private val ctx: Context) {
                     }
                     val rms = Math.sqrt(sum / (n / 2.0).coerceAtLeast(1.0))
                     onAmp?.onAmp((rms / 5500.0).toFloat().coerceIn(0.10f, 1.0f))
-                }
-            }
-        }.start()
-    } {
-        activeRamMode = useRam
-        if (pcmFile.exists()) pcmFile.delete()
-        synchronized(ramBuf) { ramBuf.reset() }
-        if (!useRam) pcmOut = FileOutputStream(pcmFile)
-
-        val minBuf = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        recorder = AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, minBuf * 2)
-        recording = true
-        recorder?.startRecording()
-        Thread {
-            val buf = ByteArray(4096)
-            while (recording) {
-                val n = recorder?.read(buf, 0, buf.size) ?: 0
-                if (n > 0) {
-                    if (activeRamMode) synchronized(ramBuf) { ramBuf.write(buf, 0, n) }
-                    else try { pcmOut?.write(buf, 0, n) } catch (_: Exception) {}
                 }
             }
         }.start()
@@ -151,7 +130,7 @@ class StudioEngine(private val ctx: Context) {
                     idx++
                     onProgress.onProgress("Disk Chunk $idx/$totalChunks...")
                     val part = decodeBytes(rec, buf, n).trim()
-                    if (part.isNotEmpty()) { if (sb.isNotEmpty()) sb.append(" "); sb.append(part) }
+                    if (part.isNotEmpty()) { if (sb.isNotEmpty()) sb.append(" ") ; sb.append(part) }
                 }
             }
         } finally { pcmFile.delete() }
