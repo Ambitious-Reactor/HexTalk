@@ -1,4 +1,4 @@
-here# HexTalk (`PUBLIC BETA`)
+# HexTalk (`PUBLIC BETA`)
 
 **100% offline, compatible, privacy-first neon voice-to-text floating pill for Android.**  
 **$0 forever.** No accounts. No cloud uploads. Your voice never leaves your phone.
