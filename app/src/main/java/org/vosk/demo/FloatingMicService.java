@@ -56,6 +56,11 @@ public class FloatingMicService extends Service {
                     }
                 });
             }
+            @Override public void onMicLevel(float level) {
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    if (isRec && level > waveEnergy) waveEnergy = level;
+                });
+            }
         });
     }
 
@@ -127,7 +132,6 @@ public class FloatingMicService extends Service {
         FrameLayout micSlot = new FrameLayout(this);
         micSlot.addView(micBtn, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-        // Fixed 72dp x 40dp — NEVER expands to full screen
         micSlot.addView(waveView, new FrameLayout.LayoutParams(dp(72), dp(40), Gravity.CENTER));
 
         closeBtn = new TextView(this);
