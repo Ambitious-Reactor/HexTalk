@@ -28,10 +28,10 @@ import java.util.concurrent.*;
 import java.util.zip.*;
 
 public class VoskActivity extends Activity {
-    private static final String REPO_API = "https://api.github.com/repos/Ambitious-Reactor/X-Talk/releases/latest";
+    private static final String REPO_API = "https://api.github.com/repos/Ambitious-Reactor/HexTalk/releases/latest";
     private static final int PERM_REQ = 1, OVERLAY_REQ = 2, EXPORT_REQ = 3;
 
-    public interface EngineListener { void onStateChanged(boolean isListening); void onPartialText(String liveText); }
+    public interface EngineListener { void onStateChanged(boolean isListening); void onPartialText(String liveText); void onMicLevel(float level); }
     private static VoskActivity instance;
     private static EngineListener engineListener;
     public static boolean isRecording() { return instance != null && instance.isListening; }
@@ -126,8 +126,9 @@ public class VoskActivity extends Activity {
             TextView r = new TextView(this); r.setText(" ⬡ "); r.setTextColor(Color.parseColor("#FF003C"));
             hdr.addView(l); hdr.addView(t, new LinearLayout.LayoutParams(0, -2, 1f)); hdr.addView(r);
             LinearLayout topRow = new LinearLayout(this); topRow.setOrientation(0);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f); lp.setMargins(3, 4, 3, 4);
-            topRow.addView(menuBtn, lp); topRow.addView(langBtn, lp); topRow.addView(macroBtn, lp); topRow.addView(shareBtn, lp); topRow.addView(floatBtn, lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f); lp.setMargins(2, 4, 2, 4);
+            LinearLayout.LayoutParams lpLang = new LinearLayout.LayoutParams(0, -2, 1.3f); lpLang.setMargins(2, 4, 2, 4);
+            topRow.addView(menuBtn, lp); topRow.addView(langBtn, lpLang); topRow.addView(macroBtn, lp); topRow.addView(shareBtn, lp); topRow.addView(floatBtn, lp);
             root.addView(hdr, 0); root.addView(topRow, 1); root.addView(loaderBar, 2); root.addView(decodeBanner, 3);
         }
         applyAmoledTheme(root); showSplashOverlay();
@@ -143,7 +144,7 @@ public class VoskActivity extends Activity {
     }
 
     private Button mkTopBtn(String s, View.OnClickListener oc) {
-        Button b = new Button(this); b.setText(s); b.setTextSize(11); b.setPadding(2, 12, 2, 12); b.setSingleLine(true); b.setOnClickListener(oc); return b;
+        Button b = new Button(this); b.setText(s); b.setTextSize(10); b.setPadding(2, 12, 2, 12); b.setSingleLine(true); b.setOnClickListener(oc); return b;
     }
     private EditText mkDarkInput(String hint) {
         EditText e = new EditText(this); e.setHint(hint);
@@ -156,6 +157,7 @@ public class VoskActivity extends Activity {
     private void showDecodePulse(String msg) {
         runOnUiThread(() -> {
             if (decodeBanner == null) return;
+            if (msg != null && !isDecoding) return;
             if (msg == null) { decodeBanner.clearAnimation(); decodeBanner.setVisibility(View.GONE); return; }
             decodeBanner.setText("⬡ " + msg + " ⬡");
             if (decodeBanner.getVisibility() != View.VISIBLE) {
@@ -196,7 +198,7 @@ public class VoskActivity extends Activity {
                 if (c.getResponseCode() == 404) { runOnUiThread(() -> Toast.makeText(this, "On " + appVersion + " (no releases published yet).", Toast.LENGTH_LONG).show()); return; }
                 BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream())); StringBuilder sb = new StringBuilder(); String ln;
                 while ((ln = br.readLine()) != null) sb.append(ln); br.close();
-                JSONObject o = new JSONObject(sb.toString()); String tag = o.optString("tag_name", appVersion), url = o.optString("html_url", "https://github.com/Ambitious-Reactor/X-Talk/releases");
+                JSONObject o = new JSONObject(sb.toString()); String tag = o.optString("tag_name", appVersion), url = o.optString("html_url", "https://github.com/Ambitious-Reactor/HexTalk/releases");
                 runOnUiThread(() -> showNeon(darkBuilder().setTitle(tag.equalsIgnoreCase(appVersion) ? "✓ Up to Date" : "🆕 Update: " + tag).setMessage("Installed: " + appVersion + "\nLatest: " + tag + "\n\nUse F-Droid or Obtainium for auto-updates.").setPositiveButton("Open Releases", (d, w) -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)))).setNegativeButton("Close", null).create(), "#00FF66"));
             } catch (Exception e) { runOnUiThread(() -> Toast.makeText(this, "Update check failed: " + e.getMessage(), Toast.LENGTH_SHORT).show()); }
             finally { if (c != null) c.disconnect(); }
@@ -491,7 +493,7 @@ public class VoskActivity extends Activity {
         if (isParakeet(activeLang) && !isStudioReady()) { Toast.makeText(this, "Parakeet isn't ready yet — wait for load!", Toast.LENGTH_SHORT).show(); return; }
         micButton.setTextColor(Color.parseColor("#FF003C"));
         if (isParakeet(activeLang)) {
-            try { boolean ram = useRamDecode(); ((StudioEngine) studioEngineObj).startRecording(ram); isListening = true; if (engineListener != null) engineListener.onStateChanged(true); micButton.setText("● REC (" + (activeLang.equals("ultimate") ? "ULT" : "LEG") + (ram ? "/RAM" : "/DISK") + ") - Stop"); }
+            try { boolean ram = useRamDecode(); ((StudioEngine) studioEngineObj).startRecording(ram, lvl -> { if (engineListener != null) engineListener.onMicLevel(lvl); }); isListening = true; if (engineListener != null) engineListener.onStateChanged(true); micButton.setText("● REC (" + (activeLang.equals("ultimate") ? "ULT" : "LEG") + (ram ? "/RAM" : "/DISK") + ") - Stop"); }
             catch (Throwable e) { micButton.setTextColor(Color.parseColor("#00F0FF")); resultView.setText("Studio Mic Error: " + e.getMessage()); }
         } else if (activeLang.equals("en")) {
             if (moonshineMic == null) { Toast.makeText(this, "Moonshine not loaded yet", Toast.LENGTH_SHORT).show(); return; }
