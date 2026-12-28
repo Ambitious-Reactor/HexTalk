@@ -8,37 +8,52 @@
 ---
 
 ## Why the UI Is Intentionally Minimal (`Compatible` First)
-HexTalk was built on older, constrained hardware (**Toshiba C640 & Realme 8 (MOSTLY Realme 8 (97.75 percent)**). While other dictation apps burn **1–2 GB of RAM** just rendering fancy UIs, HexTalk strips away bloat and heavy animations so every megabyte stays free for the local AI engines.
+HexTalk was built on older, constrained hardware (**Toshiba C640 & Realme 8 (97.5 percent On Realme 8)**). While other dictation apps burn **1–2 GB of RAM** just rendering fancy UIs, HexTalk strips away bloat and heavy animations so every megabyte stays free for the local AI engines.
 
 You open the main screen once, tap **Float**, and live inside the lightweight **Floating Pill** over any app.
 
 > **Core Features Frozen (Public Beta):** Core engines and floating auto-paste are live and stable.  
 > **Coming Next Update:** **100% Custom Themes** — build, load, and use your own custom themes from anywhere while keeping the same ultra-light footprint.
 
+IMPORTANT: After I get the Feedback from the community and the Users I will implement these- 
+Both The Ui updates and Custom His
+And Desktop Variants 
+And Overhauls and A HECK TON of Features
 ---
 
 ## Quick Hardware Spec Card
 | Spec | Value |
 | --- | --- |
-| **APK Size** | ~40-50 MB (ARM64 only) |
+| **App Size** | ~50–120 MB unpacked (ARM64 only) |
 | **Android** | Android 8.0+ |
 | **Engines** | NVIDIA Parakeet-TDT, Moonshine Voice, Vosk |
-| **Parakeet Memory** | Disk-Chunk (6 GB bare min / 8 GB+ smooth) · RAM Mode (10 GB+) |
-| **Built On** | Toshiba C640 & Realme 8 |
+| **RAM Mode Usage** | **~2.4 GB RAM used** (`10 GB+ device RAM recommended for multitasking`) |
+| **Disk-Chunk Mode** | 6 GB bare minimum · 8 GB+ smooth (25s chunks on storage) |
+| **Desktop Roadmap** | **Linux** (1st) → **Windows** (2nd) → **macOS** (3rd) |
+| **Built On** | Realme 8 (Last Compiling Steps and Testing on Toshiba C640)|
 | **Cloud Uploads** | 0 bytes (runs in Airplane Mode) |
 
----
+RECOMMENDED: Test the app By yourself by downloading a model and Testing It out for yourself!!!
 
+---
+9
 ## Features
 - **Local Speech Engines (Swap & Delete Anytime):**
-  - **NVIDIA Parakeet-TDT 0.6B v2 `INT8` (Legendary):** ~661 MB download, 95–97% offline accuracy, 25s **Disk-Chunk Mode** or **RAM Mode** (10 GB+).
-  - **NVIDIA Parakeet-TDT 0.6B v2 `FP32` (Ultimate):** ~2.4 GB download / 4–5 GB RAM — targeted at 16–24 GB hardware.
+  - **NVIDIA Parakeet-TDT 0.6B v2 `INT8` (Legendary):** ~661 MB download, 95–97% offline accuracy, 25s **Disk-Chunk Mode** or **RAM Mode** (~2.4 GB used; 10 GB+ device RAM recommended for multitasking).
+  - **NVIDIA Parakeet-TDT 0.6B v2 `FP32` (Ultimate):** ~2.4 GB download / ~4–5 GB RAM — targeted at 16–24 GB hardware.
   - **Moonshine Voice (Default EN):** ~245 MB, fast low-RAM real-time English streaming.
   - **Vosk (Multi-Language):** Where HexTalk started. Optional packs for Hindi, Spanish, French, German & Japanese (~39–48 MB each) with upfront accuracy notices.
 - **Note on Long Clips (Parakeet):** Short sentences transcribe easily; very long multi-minute clips on 6 GB phones may still cut off or lose data if Android runs low on memory.
 - **Floating Pill + Auto-Paste:** Works over any chat/notes app, saves directly to timestamped History, closes in 1 tap via **`×`**, and auto-closes when swiping HexTalk out of Recents.
 - **Smart Local Cleanup:** 479k English spell-fixer, toggleable **Tech / Author / Engineering** domain packs, custom voice macros, spoken punctuation (`comma`, `period`, `question mark`, `new line`), `backspace`, `undo last`, and `.txt` log export.
 - **Manual Update Check:** Zero silent pings — checks GitHub Releases only when you tap `☰ → Check for Updates` (or track automatically via **Obtainium**).
+
+---
+
+## Desktop Support Roadmap
+1. **Linux** *(first — tested on lightweight distros like antiX on the Toshiba C640)*
+2. **Windows** *(second)*
+3. **macOS** *(third)*
 
 ---
 
@@ -50,10 +65,10 @@ You open the main screen once, tap **Float**, and live inside the lightweight **
 ---
 
 ## License & Third-Party Credits
-- **HexTalk original code:** **Source-Available** (NOT OSI open source) under **[`HNCSL v1.3`](LICENSE)** — free to audit (including AI-assisted security reviews), compile, use personally, and make private unpublished tweaks; no commercial use or redistribution.
-- **Third-Party Engines & Assets:** Governed by their own upstream licenses — see **[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)**:
+- **HexTalk original code:** Automatically copyrighted upon creation by **Ambitious-Reactor** and distributed as **Source-Available** (NOT OSI open source) under **[`HNCSL v1.3`](LICENSE)** — free to audit (including AI-assisted security reviews), compile, use personally, and make private unpublished tweaks; no commercial use or redistribution.
+- **Third-Party Engines & Assets:** Free to use under their respective upstream licenses — see **[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)**:
   - NVIDIA Parakeet-TDT 0.6B v2 (`CC-BY-4.0`)
   - Sherpa-ONNX v2.0.3 (`Apache-2.0`)
   - Moonshine Voice v0.1.6 (`MIT`)
   - Vosk Android v0.3.75 & small acoustic models (`Apache-2.0`)
-  - `dwyl/english-words` wordlist (`The Unlicense`) 
+  - `dwyl/english-words` wordlist (`The Unlicense`)
