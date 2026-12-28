@@ -14,7 +14,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 class StudioEngine(private val ctx: Context) {
-    fun interface ProgressCb { fun onProgress(msg: String) }
+    fun interface ProgressCb
+     fun interface AmpCb { fun onAmp(level: Float) }{ fun onProgress(msg: String) }
 
     private val legDir = File(ctx.filesDir, "nvidia_parakeet_int8")
     private val ultDir = File(ctx.filesDir, "nvidia_parakeet_fp32")
@@ -69,7 +70,37 @@ class StudioEngine(private val ctx: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    fun startRecording(useRam: Boolean) {
+    @SuppressLint("MissingPermission")
+    fun startRecording(useRam: Boolean, onAmp: AmpCb?) {
+        activeRamMode = useRam
+        if (pcmFile.exists()) pcmFile.delete()
+        synchronized(ramBuf) { ramBuf.reset() }
+        if (!useRam) pcmOut = FileOutputStream(pcmFile)
+
+        val minBuf = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        recorder = AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, minBuf * 2)
+        recording = true
+        recorder?.startRecording()
+        Thread {
+            val buf = ByteArray(4096)
+            while (recording) {
+                val n = recorder?.read(buf, 0, buf.size) ?: 0
+                if (n > 0) {
+                    if (activeRamMode) synchronized(ramBuf) { ramBuf.write(buf, 0, n) }
+                    else try { pcmOut?.write(buf, 0, n) } catch (_: Exception) {}
+                    var sum = 0.0
+                    var i = 0
+                    while (i + 1 < n) {
+                        val s = ((buf[i + 1].toInt() shl 8) or (buf[i].toInt() and 0xFF)).toShort().toDouble()
+                        sum += s * s
+                        i += 2
+                    }
+                    val rms = Math.sqrt(sum / (n / 2.0).coerceAtLeast(1.0))
+                    onAmp?.onAmp((rms / 5500.0).toFloat().coerceIn(0.10f, 1.0f))
+                }
+            }
+        }.start()
+    } {
         activeRamMode = useRam
         if (pcmFile.exists()) pcmFile.delete()
         synchronized(ramBuf) { ramBuf.reset() }
