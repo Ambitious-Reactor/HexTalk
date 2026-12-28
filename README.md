@@ -16,7 +16,7 @@ You open the main screen once, tap **Float**, and live inside the lightweight **
 > **Coming Next Update:** **100% Custom Themes** — build, load, and use your own custom themes from anywhere while keeping the same ultra-light footprint.
 
 IMPORTANT: After I get the Feedback from the community and the Users I will implement these- 
-Both The Ui updates and Custom His
+Both The Ui updates and Custom HUDs and Uis (Community made Uis too!!!)
 And Desktop Variants 
 And Overhauls and A HECK TON of Features
 ---
