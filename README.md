@@ -8,7 +8,7 @@
 ---
 
 ## Why the UI Is Intentionally Minimal (`Compatible` First)
-HexTalk was built on older, constrained hardware (**Toshiba C640 & Realme 8 (MOSTLY Realme 8 9(6.5 percent)**). While other dictation apps burn **1–2 GB of RAM** just rendering fancy UIs, HexTalk strips away bloat and heavy animations so every megabyte stays free for the local AI engines.
+HexTalk was built on older, constrained hardware (**Toshiba C640 & Realme 8 (MOSTLY Realme 8 (97.75 percent)**). While other dictation apps burn **1–2 GB of RAM** just rendering fancy UIs, HexTalk strips away bloat and heavy animations so every megabyte stays free for the local AI engines.
 
 You open the main screen once, tap **Float**, and live inside the lightweight **Floating Pill** over any app.
 
