@@ -17,8 +17,12 @@ public class FloatingMicService extends Service {
     private TextView micBtn, closeBtn, badge;
     private int touchSlop;
     private ValueAnimator borderAnim;
-    private float wavePhase = 0f, waveEnergy = 0.42f;
+    private float wavePhase = 0f, waveEnergy = 0.12f;
     private boolean isRec = false;
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
 
     @Override
     public void onCreate() {
@@ -45,7 +49,7 @@ public class FloatingMicService extends Service {
             }
             @Override public void onPartialText(String live) {
                 new Handler(Looper.getMainLooper()).post(() -> {
-                    if (isRec) waveEnergy = 1.0f; // Surge wave height when words arrive
+                    if (isRec) waveEnergy = 1.0f;
                     if (badge != null && live != null && !live.isEmpty()) {
                         badge.setVisibility(View.VISIBLE);
                         badge.setText(live.length() > 24 ? "..." + live.substring(live.length() - 24) : live);
@@ -60,13 +64,12 @@ public class FloatingMicService extends Service {
         if (micBtn != null) {
             micBtn.setTextColor(Color.parseColor("#00F0FF"));
             micBtn.setText(" ⬡ MIC ");
-            // INVISIBLE keeps the exact same pill width/height — zero jump
-            micBtn.setVisibility(listening ? View.INVISIBLE : View.VISIBLE);
+            micBtn.setVisibility(listening ? View.GONE : View.VISIBLE);
         }
         if (waveView != null) {
             waveView.setVisibility(listening ? View.VISIBLE : View.GONE);
         }
-        waveEnergy = listening ? 0.65f : 0.42f;
+        waveEnergy = 0.12f;
     }
 
     private void initPill() {
@@ -101,18 +104,16 @@ public class FloatingMicService extends Service {
                 int w = getWidth(), h = getHeight();
                 if (w <= 0 || h <= 0) return;
                 int bars = 5;
-                float padX = w * 0.16f;
+                float padX = w * 0.14f;
                 float usableW = w - (padX * 2f);
                 float slotW = usableW / bars;
                 float barW = Math.max(4f, slotW * 0.48f);
                 float cy = h / 2f;
-                float maxHalf = h * 0.34f;
+                float maxHalf = h * 0.36f;
                 float minHalf = Math.max(3f, h * 0.08f);
                 for (int i = 0; i < bars; i++) {
-                    double s1 = Math.sin(wavePhase * 1.0 + i * 1.15);
-                    double s2 = Math.sin(wavePhase * 2.1 - i * 0.7);
-                    float raw = (float) (0.5 + 0.32 * s1 + 0.18 * s2);
-                    float amp = Math.max(0.15f, Math.min(1f, raw * (0.45f + 0.55f * waveEnergy)));
+                    float raw = (float) (0.5 + 0.5 * Math.sin(wavePhase + i * 1.3));
+                    float amp = 0.08f + (raw * waveEnergy * 0.92f);
                     float half = minHalf + (maxHalf - minHalf) * amp;
                     float x = padX + i * slotW + (slotW - barW) / 2f;
                     rf.set(x, cy - half, x + barW, cy + half);
@@ -123,12 +124,11 @@ public class FloatingMicService extends Service {
         };
         waveView.setVisibility(View.GONE);
 
-        // Stack MIC text + Waveform in the exact same slot so pill size never changes
         FrameLayout micSlot = new FrameLayout(this);
         micSlot.addView(micBtn, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-        micSlot.addView(waveView, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        // Fixed 72dp x 40dp — NEVER expands to full screen
+        micSlot.addView(waveView, new FrameLayout.LayoutParams(dp(72), dp(40), Gravity.CENTER));
 
         closeBtn = new TextView(this);
         closeBtn.setText(" × ");
@@ -182,9 +182,10 @@ public class FloatingMicService extends Service {
             angle[0] = v;
             pillBody.invalidate();
             if (isRec && waveView != null) {
-                wavePhase = (v / 360f) * (float) (Math.PI * 4.0);
-                // Smoothly decay speech surge back to gentle live breathing
-                if (waveEnergy > 0.48f) waveEnergy = Math.max(0.48f, waveEnergy - 0.018f);
+                if (waveEnergy > 0.12f) {
+                    wavePhase = (v / 360f) * (float) (Math.PI * 4.0);
+                    waveEnergy = Math.max(0.12f, waveEnergy - 0.03f);
+                }
                 waveView.invalidate();
             }
         });
