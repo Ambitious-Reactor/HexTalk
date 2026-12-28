@@ -16,8 +16,8 @@ android {
         applicationId "org.vosk.demo"
         minSdk 26
         targetSdk 36
-        versionCode 7
-        versionName "4.412.3571"
+        versionCode 8
+        versionName "4.469.8134"
         ndk {
             abiFilters 'arm64-v8a'
         }
