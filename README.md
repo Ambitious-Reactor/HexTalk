@@ -28,12 +28,12 @@ And Overhauls and A HECK TON of Features
 | **Android** | Android 8.0+ |
 | **Engines** | NVIDIA Parakeet-TDT, Moonshine Voice, Vosk |
 | **RAM Mode Usage** | **~2.4 GB RAM used** (`10 GB+ device RAM recommended for multitasking`) |
-| **Disk-Chunk Mode** | 6 GB bare minimum · 8 GB+ smooth (25s chunks on storage) |
+| **Disk-Chunk Mode** | 6 GB bare minimum · 8 GB+ smooth (25s chunks on storage) Auto-clears after transcription is done |
 | **Desktop Roadmap** | **Linux** (1st) → **Windows** (2nd) → **macOS** (3rd) |
 | **Built On** | Realme 8 (Last Compiling Steps and Testing on Toshiba C640)|
 | **Cloud Uploads** | 0 bytes (runs in Airplane Mode) |
 
-RECOMMENDED: Test the app By yourself by downloading a model and Testing It out for yourself!!!
+RECOMMENDED: Test the app By yourself by downloading a model, Turning on Airplane mode/Turning off Data and Start Talking!
 
 ---
 9
