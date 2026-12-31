@@ -97,6 +97,7 @@ public class VoskActivity extends Activity {
     private TextView resultView, decodeBanner, hdrLeft, hdrTitle, hdrRight;
     private Button micButton, saveClearBtn, historyBtn, menuBtn, langBtn, macroBtn, shareBtn, floatBtn;
     private ProgressBar loaderBar; private ViewGroup rootView;
+    private AlertDialog activeDlDialog;
     private volatile boolean isListening = false, isModelLoading = false, isDecoding = false;
     private String activeLang = "", appVersion = "v?";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -125,7 +126,16 @@ public class VoskActivity extends Activity {
 
         resultView = findViewById(R.id.result_text); resultView.setTextIsSelectable(true); resultView.setPadding(24, 24, 24, 24);
         micButton = findViewById(R.id.recognize_mic); saveClearBtn = findViewById(R.id.recognize_file); historyBtn = findViewById(R.id.pause);
-        menuBtn = mkTopBtn("☰", v -> showMainMenu()); langBtn = mkTopBtn("Lang", v -> showLanguageMenu(false));
+        menuBtn = mkTopBtn("☰", v -> showMainMenu()); 
+        
+        langBtn = mkTopBtn("Lang", v -> {
+            if (isModelLoading && activeDlDialog != null && !activeDlDialog.isShowing()) {
+                showThemedDialog(activeDlDialog);
+            } else {
+                showLanguageMenu(false);
+            }
+        });
+
         macroBtn = mkTopBtn("Macro", v -> showMacrosDialog()); shareBtn = mkTopBtn("Share", v -> shareText(committedText.toString().trim()));
         floatBtn = mkTopBtn("Float", v -> toggleFloatingMic());
         loaderBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); loaderBar.setIndeterminate(true); loaderBar.setVisibility(View.GONE);
@@ -168,7 +178,8 @@ public class VoskActivity extends Activity {
             if (msg != null && !isDecoding) return;
             if (msg == null) { decodeBanner.clearAnimation(); decodeBanner.setVisibility(View.GONE); return; }
             decodeBanner.setTextColor(curColor()); decodeBanner.setText("⬡ " + msg + " ⬡");
-            if (decodeBanner.getVisibility() != View.VISIBLE) { decodeBanner.setVisibility(View.VISIBLE); AlphaAnimation p = new AlphaAnimation(0.5f, 1f); p.setDuration(420); p.setRepeatMode(Animation.REVERSE); p.setRepeatCount(-1); decodeBanner.startAnimation(p); }
+            if (decodeBanner.getVisibility() != View.VISIBLE) {
+                decodeBanner.setVisibility(View.VISIBLE); AlphaAnimation p = new AlphaAnimation(0.5f, 1f); p.setDuration(420); p.setRepeatMode(Animation.REVERSE); p.setRepeatCount(-1); decodeBanner.startAnimation(p); }
             if (engineListener != null) engineListener.onPartialText("⬡ " + msg);
         });
     }
@@ -183,7 +194,7 @@ public class VoskActivity extends Activity {
     }
     private void confirmWifiDownload(String label, String sizeTxt, Runnable onGo) {
         showThemedDialog(darkBuilder().setTitle("📶 Wi-Fi Recommended")
-            .setMessage(label + " is a large download (" + sizeTxt + ").\n\nEven at ~4 MB/s, large model files take several minutes to download and unpack. Wi-Fi is strongly recommended.")
+            .setMessage(label + " is a large download (" + sizeTxt + ").\n\nEven at ~4 MB/s, large model files take several minutes to download. Wi-Fi is recommended.")
             .setPositiveButton("Download Now", (d, w) -> onGo.run())
             .setNegativeButton("Cancel", null).create());
     }
@@ -454,7 +465,7 @@ public class VoskActivity extends Activity {
     private void checkParakeetGate(String tier) {
         double ramGb = getDeviceRamGb();
         if (tier.equals("ultimate") && !isDevOverride() && ramGb < 14.0) {
-            showBlockedDialog("⚡ Extreme Hardware Required", String.format(Locale.US, "Parakeet FP32 (~2.4 GB download / ~4-5 GB RAM) targets 16-24 GB devices.\n\nDetected: %.1f GB total.\nShort sentences may pass, but long sentences will cut off and risk losing data.", ramGb), tier); return;
+            showBlockedDialog("⚡ Extreme Hardware Required", String.format(Locale.US, "Parakeet FP32 (~2.4 GB download / ~4-5 GB RAM) targets 16-24 GB devices.\nDetected: %.1f GB total.", ramGb), tier); return;
         }
         showDecodeModePicker(tier, true);
     }
@@ -494,23 +505,42 @@ public class VoskActivity extends Activity {
     }
     private boolean isParakeet(String c) { return c.equals("legendary") || c.equals("ultimate"); }
     private void initLanguage(String code) {
-        if (isModelLoading) { Toast.makeText(this, "Already loading a model...", Toast.LENGTH_SHORT).show(); return; }
+        if (isModelLoading) { Toast.makeText(this, "Already downloading a model in background...", Toast.LENGTH_SHORT).show(); return; }
         stopEngines(); isModelLoading = true; isDecoding = false; showDecodePulse(null);
         if (isParakeet(code)) {
             activeLang = code; String tag = code.equals("ultimate") ? "ULT" : "LEG"; langBtn.setText(tag); micButton.setEnabled(false); micButton.setText("Preparing " + tag + "..."); setLoadingAnim(true);
             if (studioEngineObj == null) studioEngineObj = new StudioEngine(VoskActivity.this);
             final StudioEngine se = (StudioEngine) studioEngineObj;
             final TextView dlTv = new TextView(this); dlTv.setText("Starting Parakeet " + tag + "..."); dlTv.setTextColor(Color.WHITE); dlTv.setPadding(50, 30, 50, 20);
+            
             final AlertDialog dlDlg = darkBuilder().setTitle("Downloading Parakeet " + tag).setView(dlTv)
-                .setPositiveButton("Pause", (d, w) -> se.pauseDownload()).setNegativeButton("Cancel", (d, w) -> se.cancelDownload()).setCancelable(false).create();
+                .setPositiveButton("Pause", (d, w) -> se.pauseDownload())
+                .setNegativeButton("Cancel", (d, w) -> se.cancelDownload())
+                .setNeutralButton("Background", (d, w) -> d.dismiss())
+                .create();
+            dlDlg.setCancelable(true);
+            dlDlg.setOnCancelListener(d -> Toast.makeText(this, "Downloading in background... Tap Lang to check progress", Toast.LENGTH_SHORT).show());
+            
+            activeDlDialog = dlDlg;
             if (!isParakeetDownloaded(code)) showThemedDialog(dlDlg);
+            
             worker.execute(() -> {
                 try {
                     se.init(code, msg -> runOnUiThread(() -> { langBtn.setText(msg); dlTv.setText(msg); }));
-                    runOnUiThread(() -> { if (dlDlg.isShowing()) dlDlg.dismiss(); langBtn.setText(tag); micButton.setText("Start Speaking (" + tag + ")"); micButton.setEnabled(true); });
+                    runOnUiThread(() -> { 
+                        if (dlDlg.isShowing()) dlDlg.dismiss(); 
+                        activeDlDialog = null;
+                        langBtn.setText(tag); micButton.setText("Start Speaking (" + tag + ")"); micButton.setEnabled(true);
+                        Toast.makeText(this, "Parakeet " + tag + " ready to speak!", Toast.LENGTH_SHORT).show();
+                    });
                 } catch (Throwable e) {
                     String m = e.getMessage() != null ? e.getMessage() : "Error";
-                    runOnUiThread(() -> { if (dlDlg.isShowing()) dlDlg.dismiss(); langBtn.setText("PAUSED".equals(m) ? "Resume" : "Retry"); resultView.setText("PAUSED".equals(m) ? "Download paused. Tap Lang to resume." : ("CANCELLED".equals(m) ? "Download cancelled." : "Parakeet Error: " + m)); });
+                    runOnUiThread(() -> { 
+                        if (dlDlg.isShowing()) dlDlg.dismiss(); 
+                        activeDlDialog = null;
+                        langBtn.setText("PAUSED".equals(m) ? "Resume" : "Retry"); 
+                        resultView.setText("PAUSED".equals(m) ? "Download paused. Tap Lang to resume." : ("CANCELLED".equals(m) ? "Download cancelled." : "Parakeet Error: " + m)); 
+                    });
                 } finally { isModelLoading = false; setLoadingAnim(false); }
             }); return;
         }
