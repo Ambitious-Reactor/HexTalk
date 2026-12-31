@@ -181,14 +181,11 @@ public class VoskActivity extends Activity {
         File enc = new File(dir, "ultimate".equals(code) ? "encoder.onnx" : "encoder.int8.onnx");
         return enc.exists() && enc.length() > 1024 * 1024;
     }
-
     private void confirmWifiDownload(String label, String sizeTxt, Runnable onGo) {
-        showThemedDialog(darkBuilder()
-            .setTitle("📶 Wi-Fi Recommended")
-            .setMessage(label + " is a large download (" + sizeTxt + ").\n\nEven at ~4 MB/s, large model files take several minutes to download and unpack. Wi-Fi is strongly recommended to avoid mobile data charges or timeouts.")
+        showThemedDialog(darkBuilder().setTitle("📶 Wi-Fi Recommended")
+            .setMessage(label + " is a large download (" + sizeTxt + ").\n\nEven at ~4 MB/s, large model files take several minutes to download and unpack. Wi-Fi is strongly recommended.")
             .setPositiveButton("Download Now", (d, w) -> onGo.run())
-            .setNegativeButton("Cancel", null)
-            .create());
+            .setNegativeButton("Cancel", null).create());
     }
 
     private void showMainMenu() {
@@ -251,13 +248,10 @@ public class VoskActivity extends Activity {
     private void switchAppIcon(String key) {
         PackageManager pm = getPackageManager(); String pkg = getPackageName();
         String[] aliases = {"org.vosk.demo.LauncherGold", "org.vosk.demo.LauncherRainbow", "org.vosk.demo.LauncherCyan", "org.vosk.demo.LauncherCrimson", "org.vosk.demo.LauncherEmerald", "org.vosk.demo.LauncherEmber", "org.vosk.demo.LauncherViolet"};
-        String target = "org.vosk.demo.LauncherGold";
-        if ("rainbow".equals(key)) target = aliases[1];
-        else if ("cyan".equals(key)) target = aliases[2];
-        else if ("crimson".equals(key)) target = aliases[3];
-        else if ("emerald".equals(key)) target = aliases[4];
-        else if ("ember".equals(key)) target = aliases[5];
-        else if ("violet".equals(key)) target = aliases[6];
+        String target = aliases[0];
+        if ("rainbow".equals(key)) target = aliases[1]; else if ("cyan".equals(key)) target = aliases[2];
+        else if ("crimson".equals(key)) target = aliases[3]; else if ("emerald".equals(key)) target = aliases[4];
+        else if ("ember".equals(key)) target = aliases[5]; else if ("violet".equals(key)) target = aliases[6];
         pm.setComponentEnabledSetting(new ComponentName(pkg, target), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
         for (String a : aliases) if (!a.equals(target)) pm.setComponentEnabledSetting(new ComponentName(pkg, a), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
         prefs.edit().putString("app_icon", key).apply();
@@ -287,9 +281,8 @@ public class VoskActivity extends Activity {
             prefs.edit().putString("studio_mode", w == 0 ? "ram" : "disk").apply();
             if (launch) {
                 prefs.edit().putString("selected_lang", tier).apply();
-                if (!isParakeetDownloaded(tier)) {
-                    confirmWifiDownload("Parakeet " + ("ultimate".equals(tier) ? "FP32" : "INT8"), "ultimate".equals(tier) ? "~2.4 GB" : "~661 MB", () -> initLanguage(tier));
-                } else initLanguage(tier);
+                if (!isParakeetDownloaded(tier)) confirmWifiDownload("Parakeet " + ("ultimate".equals(tier) ? "FP32" : "INT8"), "ultimate".equals(tier) ? "~2.4 GB" : "~661 MB", () -> initLanguage(tier));
+                else initLanguage(tier);
             }
         }).setNegativeButton("Cancel", null).create());
     }
@@ -347,8 +340,7 @@ public class VoskActivity extends Activity {
 
     private void refreshThemeUI() {
         int acc = curColor(), bg = curBg(); boolean isGold = "gold".equals(curTheme());
-        int hiTxt = isGold ? Color.parseColor("#F5D77F") : acc;
-        int subTxt = isGold ? Color.parseColor("#F5EBD0") : Color.parseColor("#E2E8F0");
+        int hiTxt = isGold ? Color.parseColor("#F5D77F") : acc, subTxt = isGold ? Color.parseColor("#F5EBD0") : Color.parseColor("#E2E8F0");
         Typeface tfBold = getActiveTypeface(this, true), tfReg = getActiveTypeface(this, false);
         Window w = getWindow(); w.setStatusBarColor(bg); w.setNavigationBarColor(bg);
         if (Build.VERSION.SDK_INT >= 30 && w.getInsetsController() != null) w.getInsetsController().setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
@@ -444,15 +436,18 @@ public class VoskActivity extends Activity {
         showThemedDialog(darkBuilder().setTitle("Accuracy Warning • Wi-Fi Rec.").setMessage("Choosing " + LANG_NAMES[idx] + " switches to lightweight Vosk (lower accuracy than Parakeet INT8).\n\nWi-Fi recommended for downloading.\nInstall " + code.toUpperCase() + "?").setPositiveButton("Install & Switch", (d, w) -> { prefs.edit().putString("selected_lang", code).apply(); initLanguage(code); }).setNegativeButton("Back", (d, w) -> showLanguageMenu(activeLang.isEmpty())).create());
     }
     private void showDeleteModelsDialog() {
-        showThemedDialog(darkBuilder().setTitle("Unload & Delete Models").setItems(new String[]{"Delete Parakeet Tiers (INT8 + FP32)", "Delete English (Moonshine ~245 MB)", "Delete Other Languages (Vosk)"}, (d, which) -> {
+        String[] items = {"Delete Parakeet INT8 (~661 MB)", "Delete Parakeet FP32 (~2.4 GB)", "Delete Moonshine EN (~245 MB)", "Delete Vosk Languages"};
+        showThemedDialog(darkBuilder().setTitle("Delete Individual Models").setItems(items, (d, which) -> {
             setLoadingAnim(true); stopEngines();
             new Thread(() -> {
-                if (which == 0) try { if (studioEngineObj != null) ((StudioEngine) studioEngineObj).deleteAllModels(); else { deleteRecursive(new File(getFilesDir(), "nvidia_parakeet_int8")); deleteRecursive(new File(getFilesDir(), "nvidia_parakeet_fp32")); } } catch (Throwable ignored) {}
-                else if (which == 1) { prefs.edit().putBoolean("en_dl_ok", false).apply(); deleteDirContents(getCacheDir()); File[] fs = getFilesDir().listFiles(); if (fs != null) for (File f : fs) { String n = f.getName(); if (!n.startsWith("voicevault_") && !n.equals("vosk_models") && !n.equals("words_alpha.txt") && !n.startsWith("nvidia_parakeet_")) deleteRecursive(f); } }
+                if (which == 0) { if (studioEngineObj != null) ((StudioEngine) studioEngineObj).deleteInt8(); else deleteRecursive(new File(getFilesDir(), "nvidia_parakeet_int8")); }
+                else if (which == 1) { if (studioEngineObj != null) ((StudioEngine) studioEngineObj).deleteFp32(); else deleteRecursive(new File(getFilesDir(), "nvidia_parakeet_fp32")); }
+                else if (which == 2) { prefs.edit().putBoolean("en_dl_ok", false).apply(); deleteDirContents(getCacheDir()); File[] fs = getFilesDir().listFiles(); if (fs != null) for (File f : fs) { String n = f.getName(); if (!n.startsWith("voicevault_") && !n.equals("vosk_models") && !n.equals("words_alpha.txt") && !n.startsWith("nvidia_parakeet_")) deleteRecursive(f); } }
                 else deleteRecursive(voskRootDir);
                 runOnUiThread(() -> {
-                    setLoadingAnim(false); Toast.makeText(this, "Deleted model!", Toast.LENGTH_SHORT).show();
-                    if ((isParakeet(activeLang) && which == 0) || (activeLang.equals("en") && which == 1) || (!activeLang.equals("en") && !isParakeet(activeLang) && which == 2)) {
+                    setLoadingAnim(false); Toast.makeText(this, "Deleted!", Toast.LENGTH_SHORT).show();
+                    if ((which == 0 && "legendary".equals(activeLang)) || (which == 1 && "ultimate".equals(activeLang))
+                        || (which == 2 && "en".equals(activeLang)) || (which == 3 && !isParakeet(activeLang) && !"en".equals(activeLang))) {
                         prefs.edit().remove("selected_lang").apply(); activeLang = ""; langBtn.setText("Lang"); micButton.setEnabled(false); micButton.setText("Select language...");
                     }
                 });
@@ -468,11 +463,21 @@ public class VoskActivity extends Activity {
         if (isModelLoading) { Toast.makeText(this, "Already loading a model...", Toast.LENGTH_SHORT).show(); return; }
         stopEngines(); isModelLoading = true; isDecoding = false; showDecodePulse(null);
         if (isParakeet(code)) {
-            activeLang = code; String tag = code.equals("ultimate") ? "ULT" : "LEG"; langBtn.setText(tag); micButton.setEnabled(false); micButton.setText("Loading Parakeet " + tag + "..."); setLoadingAnim(true);
+            activeLang = code; String tag = code.equals("ultimate") ? "ULT" : "LEG"; langBtn.setText(tag); micButton.setEnabled(false); micButton.setText("Preparing " + tag + "..."); setLoadingAnim(true);
+            if (studioEngineObj == null) studioEngineObj = new StudioEngine(VoskActivity.this);
+            final StudioEngine se = (StudioEngine) studioEngineObj;
+            final TextView dlTv = new TextView(this); dlTv.setText("Starting Parakeet " + tag + "..."); dlTv.setTextColor(Color.WHITE); dlTv.setPadding(50, 30, 50, 20);
+            final AlertDialog dlDlg = darkBuilder().setTitle("Downloading Parakeet " + tag).setView(dlTv)
+                .setPositiveButton("Pause", (d, w) -> se.pauseDownload()).setNegativeButton("Cancel", (d, w) -> se.cancelDownload()).setCancelable(false).create();
+            if (!isParakeetDownloaded(code)) showThemedDialog(dlDlg);
             worker.execute(() -> {
-                try { if (studioEngineObj == null) studioEngineObj = new StudioEngine(VoskActivity.this); ((StudioEngine) studioEngineObj).init(code, msg -> runOnUiThread(() -> langBtn.setText(msg))); runOnUiThread(() -> { langBtn.setText(tag); micButton.setText("Start Speaking (" + tag + ")"); micButton.setEnabled(true); }); }
-                catch (Throwable e) { runOnUiThread(() -> { langBtn.setText("Retry"); resultView.setText("Parakeet Error: " + e.getMessage()); }); }
-                finally { isModelLoading = false; setLoadingAnim(false); }
+                try {
+                    se.init(code, msg -> runOnUiThread(() -> { langBtn.setText(msg); dlTv.setText(msg); }));
+                    runOnUiThread(() -> { if (dlDlg.isShowing()) dlDlg.dismiss(); langBtn.setText(tag); micButton.setText("Start Speaking (" + tag + ")"); micButton.setEnabled(true); });
+                } catch (Throwable e) {
+                    String m = e.getMessage() != null ? e.getMessage() : "Error";
+                    runOnUiThread(() -> { if (dlDlg.isShowing()) dlDlg.dismiss(); langBtn.setText("PAUSED".equals(m) ? "Resume" : "Retry"); resultView.setText("PAUSED".equals(m) ? "Download paused. Tap Lang to resume." : ("CANCELLED".equals(m) ? "Download cancelled." : "Parakeet Error: " + m)); });
+                } finally { isModelLoading = false; setLoadingAnim(false); }
             }); return;
         }
         if (code.equals("en")) {
@@ -498,7 +503,8 @@ public class VoskActivity extends Activity {
     }
     private File findVoskModelFolder(File dir) { if (!dir.exists()) return null; if (new File(dir, "conf").exists()) return dir; File[] k = dir.listFiles(); if (k != null) for (File x : k) if (x.isDirectory() && new File(x, "conf").exists()) return x; return null; }
     private void downloadAndUnzip(String u, File d, String lbl) throws IOException {
-        deleteRecursive(d); d.mkdirs(); HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection(); c.setInstanceFollowRedirects(true); c.setConnectTimeout(15000); c.setReadTimeout(20000); c.connect();
+        deleteRecursive(d); d.mkdirs(); HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+        c.setInstanceFollowRedirects(true); c.setConnectTimeout(15000); c.setReadTimeout(20000); c.connect();
         long tot = c.getContentLengthLong(), rb = 0; int lp = -1; String canon = d.getCanonicalPath() + File.separator;
         try (InputStream is = c.getInputStream(); ZipInputStream zis = new ZipInputStream(is)) {
             ZipEntry e; byte[] buf = new byte[8192];
@@ -602,4 +608,4 @@ public class VoskActivity extends Activity {
     private void deleteDirContents(File d) { if (d != null && d.exists()) { File[] k = d.listFiles(); if (k != null) for (File x : k) deleteRecursive(x); } }
     @Override public void onDestroy() { super.onDestroy(); if (neonAnim != null) neonAnim.cancel(); instance = null; stopEngines(); worker.shutdown(); }
     @Override public void onRequestPermissionsResult(int req, @NonNull String[] p, @NonNull int[] g) { super.onRequestPermissionsResult(req, p, g); if (req == PERM_REQ && g.length > 0 && g[0] == 0) bootFlow(); else finish(); }
-}
+} 
