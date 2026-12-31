@@ -4,32 +4,29 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#000000" android:pathData="M0,0h108v108h-108z" />
+    <!-- Obsidian Black Background -->
+    <path android:fillColor="#050507" android:pathData="M0,0h108v108h-108z" />
 
-    <!-- 3D Isometric Cube Faces (Hexagon Silhouette) -->
-    <path android:fillColor="#07131A" android:pathData="M54,12 L90,33 L54,54 L18,33 Z" />
-    <path android:fillColor="#14060E" android:pathData="M18,33 L54,54 L54,96 L18,75 Z" />
-    <path android:fillColor="#06140D" android:pathData="M90,33 L54,54 L54,96 L90,75 Z" />
-    <path android:strokeColor="#223042" android:strokeWidth="2" android:strokeLineCap="round"
+    <!-- 3D Isometric Cube Faces (Subtle Matte Charcoal & Dark Bronze) -->
+    <path android:fillColor="#1A160B" android:pathData="M54,12 L90,33 L54,54 L18,33 Z" />
+    <path android:fillColor="#0F0D09" android:pathData="M18,33 L54,54 L54,96 L18,75 Z" />
+    <path android:fillColor="#14110A" android:pathData="M90,33 L54,54 L54,96 L90,75 Z" />
+    <path android:strokeColor="#3A2F15" android:strokeWidth="2" android:strokeLineCap="round"
         android:pathData="M18,33 L54,54 L90,33 M54,54 L54,96" />
 
-    <!-- Rainbow Outer Hexagon Cube Edges -->
-    <path android:strokeColor="#FFE600" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M54,12 L90,33" />
-    <path android:strokeColor="#00FF66" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M90,33 L90,75" />
-    <path android:strokeColor="#00F0FF" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M90,75 L54,96" />
-    <path android:strokeColor="#38BDF8" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M54,96 L18,75" />
-    <path android:strokeColor="#FF003C" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M18,75 L18,33" />
-    <path android:strokeColor="#FF6B00" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M18,33 L54,12" />
+    <!-- Brushed Bullion Gold Outer Hex Cube Edges -->
+    <path android:strokeColor="#F5D77F" android:strokeWidth="3.8" android:strokeLineCap="round" android:pathData="M54,12 L90,33" />
+    <path android:strokeColor="#D4AF37" android:strokeWidth="3.8" android:strokeLineCap="round" android:pathData="M90,33 L90,75" />
+    <path android:strokeColor="#B8891E" android:strokeWidth="3.8" android:strokeLineCap="round" android:pathData="M90,75 L54,96" />
+    <path android:strokeColor="#D4AF37" android:strokeWidth="3.8" android:strokeLineCap="round" android:pathData="M54,96 L18,75" />
+    <path android:strokeColor="#F5D77F" android:strokeWidth="3.8" android:strokeLineCap="round" android:pathData="M18,75 L18,33" />
+    <path android:strokeColor="#FFE299" android:strokeWidth="3.8" android:strokeLineCap="round" android:pathData="M18,33 L54,12" />
 
-    <!-- Smooth Predictable Rainbow Wavelength (Sine Curve) -->
-    <path android:strokeColor="#4000F0FF" android:strokeWidth="9" android:strokeLineCap="round"
+    <!-- Smooth Gold Wavelength (Sine Curve) -->
+    <path android:strokeColor="#33D4AF37" android:strokeWidth="8.5" android:strokeLineCap="round"
         android:pathData="M24,54 C30,36 39,36 45,54 C51,72 57,72 63,54 C69,36 78,36 84,54" />
-    <path android:strokeColor="#00F0FF" android:strokeWidth="4.2" android:strokeLineCap="round"
-        android:pathData="M24,54 C30,36 39,36 45,54" />
-    <path android:strokeColor="#FFE600" android:strokeWidth="4.2" android:strokeLineCap="round"
-        android:pathData="M45,54 C51,72 57,72 63,54" />
-    <path android:strokeColor="#FF003C" android:strokeWidth="4.2" android:strokeLineCap="round"
-        android:pathData="M63,54 C69,36 78,36 84,54" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.4" android:strokeLineCap="round"
+    <path android:strokeColor="#F5D77F" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M24,54 C30,36 39,36 45,54 C51,72 57,72 63,54 C69,36 78,36 84,54" />
+    <path android:strokeColor="#FFF7DC" android:strokeWidth="1.4" android:strokeLineCap="round"
         android:pathData="M24,54 C30,36 39,36 45,54 C51,72 57,72 63,54 C69,36 78,36 84,54" />
 </vector>
