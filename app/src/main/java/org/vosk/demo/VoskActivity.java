@@ -1,4 +1,4 @@
-package org.vosk.demo;
+herepackage org.vosk.demo;
 
 import android.Manifest;
 import android.animation.ValueAnimator;
@@ -174,7 +174,7 @@ public class VoskActivity extends Activity {
     }
     private double getDeviceRamGb() { ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE); ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo(); am.getMemoryInfo(mi); return mi.totalMem / (1024.0 * 1024.0 * 1024.0); }
     private boolean isDevOverride() { return prefs.getBoolean("dev_override", false); }
-    private boolean useRamDecode() { return (getDeviceRamGb() >= 5.3 || isDevOverride()) && prefs.getString("studio_mode", "disk").equals("ram"); }
+    private boolean useRamDecode() { return (getDeviceRamGb() >= 9.2 || isDevOverride()) && prefs.getString("studio_mode", "disk").equals("ram"); }
     private boolean isStudioReady() { try { return studioEngineObj != null && ((StudioEngine) studioEngineObj).isReady(); } catch (Throwable t) { return false; } }
     private boolean isParakeetDownloaded(String code) {
         File dir = new File(getFilesDir(), "ultimate".equals(code) ? "nvidia_parakeet_fp32" : "nvidia_parakeet_int8");
@@ -189,7 +189,7 @@ public class VoskActivity extends Activity {
     }
 
     private void showMainMenu() {
-        String[] opts = {"🎨 Appearance (Theme + Icon + Font)", "⚙ Setup & Permissions (1-Tap)", "📚 Specialized Dictionaries", "🧠 Parakeet Mode [" + (useRamDecode() ? "RAM" : "DISK") + "]", "🌐 Switch / Delete Models", "🔄 Check for Updates (" + appVersion + ")"};
+        String[] opts = {"🎨 Appearance (Theme + Icon + Font)", "⚙ Setup & Permissions", "📚 Specialized Dictionaries", "🧠 Parakeet Mode [" + (useRamDecode() ? "RAM" : "DISK") + "]", "🌐 Switch / Delete Models", "🔄 Check for Updates (" + appVersion + ")"};
         showThemedDialog(darkBuilder().setTitle("☰ HexTalk Menu").setItems(opts, (d, i) -> {
             if (i == 0) showAppearanceHub(false);
             else if (i == 1) showSetupShortcutsDialog();
@@ -275,10 +275,25 @@ public class VoskActivity extends Activity {
     }
 
     private void showDecodeModePicker(String tier, boolean launch) {
-        String rLbl = "1. RAM Mode (~1-2.8 GB medium, max ~3 GB long • 3.4 GB+ free rec.)";
-        String dLbl = "2. Disk-Chunk Mode (Safe • 25s chunks on storage, auto-clears)";
+        double ramGb = getDeviceRamGb();
+        boolean ramOk = (ramGb >= 9.2 || isDevOverride()), diskOk = (ramGb >= 5.3 || isDevOverride());
+        String rLbl = ramOk ? "1. RAM Mode (~1-2.8 GB medium, max ~3 GB long • 3.4 GB+ free rec.)"
+                            : String.format(Locale.US, "1. RAM Mode [10 GB+ device rec. — %.1f GB]", ramGb);
+        String dLbl = "2. Disk-Chunk Mode (6 GB bare min · 8 GB+ smooth · 25s chunks)";
         showThemedDialog(darkBuilder().setTitle("🧠 Parakeet Decode Mode").setItems(new String[]{rLbl, dLbl}, (d, w) -> {
-            prefs.edit().putString("studio_mode", w == 0 ? "ram" : "disk").apply();
+            if (w == 0) {
+                if (!ramOk) {
+                    showBlockedDialog("🔒 RAM Mode Needs 10 GB+ Device", String.format(Locale.US, "RAM Mode uses ~1-2.8 GB (max ~3 GB long; 3.4 GB+ free / 10 GB+ total device RAM rec. for multitasking).\n\nDetected: %.1f GB total.\nShort sentences work easily, but long sentences may cut off and risk losing data. Use Disk-Chunk Mode instead.", ramGb), tier);
+                    return;
+                }
+                prefs.edit().putString("studio_mode", "ram").apply();
+            } else {
+                if (!diskOk) {
+                    showBlockedDialog("★ Disk-Chunk Needs 6 GB+ RAM", String.format(Locale.US, "Disk-Chunk Mode requires 6 GB bare min (8 GB+ works smoothly with other apps open).\n\nShort sentences work easily, but long sentences may cut off and risk losing data.\n\nDetected: %.1f GB total.", ramGb), tier);
+                    return;
+                }
+                prefs.edit().putString("studio_mode", "disk").apply();
+            }
             if (launch) {
                 prefs.edit().putString("selected_lang", tier).apply();
                 if (!isParakeetDownloaded(tier)) confirmWifiDownload("Parakeet " + ("ultimate".equals(tier) ? "FP32" : "INT8"), "ultimate".equals(tier) ? "~2.4 GB" : "~661 MB", () -> initLanguage(tier));
@@ -296,12 +311,31 @@ public class VoskActivity extends Activity {
     }
 
     private void showSetupShortcutsDialog() {
-        String[] items = {"1. App Info (Tap ⋮ -> Allow Restricted Settings)", "2. Accessibility Settings (Enable HexTalk)", "3. Display Over Other Apps (Floating Pill)"};
-        showThemedDialog(darkBuilder().setTitle("⚙ Permission Setup (In Order)").setItems(items, (d, i) -> {
-            if (i == 0) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
-            else if (i == 1) startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            else startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())), OVERLAY_REQ);
+        String[] items = {
+            "1. Display Over Other Apps (Floating Pill)",
+            "2. Allow Restricted Settings (How-To)",
+            "3. Accessibility Menu (Enable HexTalk)",
+            "4. Open Settings App (Manual Fix)"
+        };
+        showThemedDialog(darkBuilder().setTitle("⚙ Setup & Permissions").setItems(items, (d, i) -> {
+            if (i == 0) {
+                startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())), OVERLAY_REQ);
+            } else if (i == 1) {
+                showThemedDialog(darkBuilder().setTitle("Allow Restricted Settings")
+                    .setMessage("Android blocks apps from opening 'Allow restricted settings' via direct links.\n\nTap 'Open Settings App' (#4), then manually go to:\nApps → App Management → HexTalk → tap ⋮ (top right) → Allow restricted settings.")
+                    .setPositiveButton("Open Settings App", (d2, w) -> openSystemSettings())
+                    .setNegativeButton("Close", null).create());
+            } else if (i == 2) {
+                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            } else {
+                openSystemSettings();
+            }
         }).setNegativeButton("Close", null).create());
+    }
+
+    private void openSystemSettings() {
+        Toast.makeText(this, "Go to Apps → HexTalk → ⋮ → Allow restricted settings", Toast.LENGTH_LONG).show();
+        startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
     private void showDictPacksDialog() {
@@ -420,7 +454,7 @@ public class VoskActivity extends Activity {
     private void checkParakeetGate(String tier) {
         double ramGb = getDeviceRamGb();
         if (tier.equals("ultimate") && !isDevOverride() && ramGb < 14.0) {
-            showBlockedDialog("⚡ Extreme Hardware Required", String.format(Locale.US, "Parakeet FP32 (~2.4 GB download / ~4-5 GB RAM) targets 16-24 GB devices.\nDetected: %.1f GB total.", ramGb), tier); return;
+            showBlockedDialog("⚡ Extreme Hardware Required", String.format(Locale.US, "Parakeet FP32 (~2.4 GB download / ~4-5 GB RAM) targets 16-24 GB devices.\n\nDetected: %.1f GB total.\nShort sentences may pass, but long sentences will cut off and risk losing data.", ramGb), tier); return;
         }
         showDecodeModePicker(tier, true);
     }
@@ -608,4 +642,4 @@ public class VoskActivity extends Activity {
     private void deleteDirContents(File d) { if (d != null && d.exists()) { File[] k = d.listFiles(); if (k != null) for (File x : k) deleteRecursive(x); } }
     @Override public void onDestroy() { super.onDestroy(); if (neonAnim != null) neonAnim.cancel(); instance = null; stopEngines(); worker.shutdown(); }
     @Override public void onRequestPermissionsResult(int req, @NonNull String[] p, @NonNull int[] g) { super.onRequestPermissionsResult(req, p, g); if (req == PERM_REQ && g.length > 0 && g[0] == 0) bootFlow(); else finish(); }
-} 
+}
