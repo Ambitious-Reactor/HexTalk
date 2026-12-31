@@ -28,12 +28,17 @@ class StudioEngine(private val ctx: Context) {
     private var pcmOut: FileOutputStream? = null
     @Volatile private var recording = false
     @Volatile private var activeRamMode = false
+    @Volatile private var dlPaused = false
+    @Volatile private var dlCancelled = false
 
     fun isReady(): Boolean = recognizer != null
+    fun pauseDownload() { dlPaused = true }
+    fun cancelDownload() { dlCancelled = true }
 
     fun init(tier: String, onProgress: ProgressCb) {
         if (recognizer != null && activeTier == tier) return
         recognizer?.release(); recognizer = null
+        dlPaused = false; dlCancelled = false
 
         val isInt8 = (tier == "legendary")
         val dir = if (isInt8) legDir else ultDir
@@ -51,6 +56,9 @@ class StudioEngine(private val ctx: Context) {
             val f = File(dir, name)
             if (!f.exists() || f.length() < 1024) downloadFile(baseUrl + name, f, name, onProgress)
         }
+        if (dlPaused) throw Exception("PAUSED")
+        if (dlCancelled) throw Exception("CANCELLED")
+
         onProgress.onProgress(if (isInt8) "Loading Parakeet INT8..." else "Loading Parakeet FP32...")
         val config = OfflineRecognizerConfig(
             featConfig = FeatureConfig(sampleRate = 16000, featureDim = 80),
@@ -87,12 +95,10 @@ class StudioEngine(private val ctx: Context) {
                 if (n > 0) {
                     if (activeRamMode) synchronized(ramBuf) { ramBuf.write(buf, 0, n) }
                     else try { pcmOut?.write(buf, 0, n) } catch (_: Exception) {}
-                    var sum = 0.0
-                    var i = 0
+                    var sum = 0.0; var i = 0
                     while (i + 1 < n) {
                         val s = ((buf[i + 1].toInt() shl 8) or (buf[i].toInt() and 0xFF)).toShort().toDouble()
-                        sum += s * s
-                        i += 2
+                        sum += s * s; i += 2
                     }
                     val rms = Math.sqrt(sum / (n / 2.0).coerceAtLeast(1.0))
                     onAmp?.onAmp((rms / 5500.0).toFloat().coerceIn(0.10f, 1.0f))
@@ -122,15 +128,12 @@ class StudioEngine(private val ctx: Context) {
         val sb = StringBuilder()
         try {
             FileInputStream(pcmFile).use { fis ->
-                val buf = ByteArray(chunkBytes)
-                var idx = 0
+                val buf = ByteArray(chunkBytes); var idx = 0
                 while (true) {
-                    val n = readFully(fis, buf)
-                    if (n < 3200) break
-                    idx++
-                    onProgress.onProgress("Disk Chunk $idx/$totalChunks...")
+                    val n = readFully(fis, buf); if (n < 3200) break
+                    idx++; onProgress.onProgress("Disk Chunk $idx/$totalChunks...")
                     val part = decodeBytes(rec, buf, n).trim()
-                    if (part.isNotEmpty()) { if (sb.isNotEmpty()) sb.append(" ") ; sb.append(part) }
+                    if (part.isNotEmpty()) { if (sb.isNotEmpty()) sb.append(" "); sb.append(part) }
                 }
             }
         } finally { pcmFile.delete() }
@@ -154,39 +157,51 @@ class StudioEngine(private val ctx: Context) {
 
     private fun readFully(fis: FileInputStream, buf: ByteArray): Int {
         var total = 0
-        while (total < buf.size) {
-            val r = fis.read(buf, total, buf.size - total)
-            if (r <= 0) break
-            total += r
-        }
+        while (total < buf.size) { val r = fis.read(buf, total, buf.size - total); if (r <= 0) break; total += r }
         return total
     }
 
-    fun deleteAllModels() {
-        recognizer?.release(); recognizer = null; activeTier = ""
+    fun deleteInt8() {
+        if (activeTier == "legendary") { recognizer?.release(); recognizer = null; activeTier = "" }
         pcmFile.delete(); synchronized(ramBuf) { ramBuf.reset() }
-        legDir.deleteRecursively(); ultDir.deleteRecursively()
+        legDir.deleteRecursively()
     }
+
+    fun deleteFp32() {
+        if (activeTier == "ultimate") { recognizer?.release(); recognizer = null; activeTier = "" }
+        pcmFile.delete(); synchronized(ramBuf) { ramBuf.reset() }
+        ultDir.deleteRecursively()
+    }
+
+    fun deleteAllModels() { deleteInt8(); deleteFp32() }
 
     private fun downloadFile(urlStr: String, out: File, label: String, onProgress: ProgressCb) {
         val tmp = File(out.parentFile, out.name + ".part")
+        var existing = if (tmp.exists()) tmp.length() else 0L
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-            instanceFollowRedirects = true; connectTimeout = 20000; readTimeout = 30000; connect()
+            instanceFollowRedirects = true; connectTimeout = 20000; readTimeout = 30000
+            if (existing > 0) setRequestProperty("Range", "bytes=$existing-")
+            connect()
         }
-        val total = conn.contentLengthLong
-        var read = 0L; var lastMb = -1L
+        val code = conn.responseCode
+        val append = (code == HttpURLConnection.HTTP_PARTIAL && existing > 0)
+        if (!append) existing = 0L
+        val contentLen = conn.contentLengthLong
+        val total = if (contentLen > 0) existing + contentLen else -1L
+        var read = existing; var lastMb = -1L
         try {
             conn.inputStream.use { inp ->
-                FileOutputStream(tmp).use { fos ->
+                FileOutputStream(tmp, append).use { fos ->
                     val buf = ByteArray(16384)
                     while (true) {
-                        val n = inp.read(buf)
-                        if (n <= 0) break
+                        if (dlPaused) throw Exception("PAUSED")
+                        if (dlCancelled) { fos.close(); tmp.delete(); throw Exception("CANCELLED") }
+                        val n = inp.read(buf); if (n <= 0) break
                         fos.write(buf, 0, n); read += n
                         val mb = read / (1024 * 1024)
                         if (mb != lastMb) {
                             lastMb = mb
-                            onProgress.onProgress(if (total > 0) "$label ${mb}/${total / (1024 * 1024)}MB" else "$label ${mb}MB")
+                            onProgress.onProgress(if (total > 0) "$label ${mb}/${total / (1024 * 1024)} MB" else "$label ${mb} MB")
                         }
                     }
                 }
