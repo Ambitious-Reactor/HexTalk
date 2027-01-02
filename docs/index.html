@@ -3,132 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HexTalk — Compatible, 100% Offline Voice-to-Text</title>
-<meta name="description" content="Public Beta. Built for real hardware. 100% offline neon floating dictation pill for Android powered locally by NVIDIA Parakeet, Moonshine, and Vosk.">
+<title>HexTalk — AMOLED Black &amp; Gold Offline Voice-to-Text</title>
+<meta name="description" content="Built & tested on a Toshiba C640 and Realme 8. AMOLED black & gold 100% offline voice-to-text floating pill for Android powered locally by NVIDIA Parakeet, Moonshine, and Vosk.">
 <style>
   :root{
-    --bg:#050608;--panel:#0b0e14;--panel2:#10151f;--line:#1c2331;
-    --text:#f1f5f9;--muted:#94a3b8;--accent:#00e5ff;--accent-soft:rgba(0,229,255,.14);
-    --glow:rgba(0,229,255,.16);--r:16px
+    --bg:#000000;--card:#0D0D0F;--card2:#141418;--line:#262218;
+    --text:#F5F3EE;--muted:#A1A1AA;--accent:#D4AF37;--accent2:#F5C542;
+    --accent-soft:rgba(212,175,55,.12);--glow:rgba(212,175,55,.14);
+    --font-ui:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --r:14px
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-  body{min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse 80% 50% at 50% -10%,var(--glow),transparent 65%),var(--bg);transition:background .3s ease}
+  html{scroll-behavior:smooth;background:var(--bg);color:var(--text);font-family:var(--font-ui);-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;background:var(--bg);overflow-x:hidden;position:relative}
   a{color:inherit;text-decoration:none}
-  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  .mono{font-family:var(--font-mono)}
 
-  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,6,8,.78);border-bottom:1px solid rgba(255,255,255,.06)}
-  .nav-in{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
-  .beta-tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;border:1px solid var(--accent);color:var(--accent);letter-spacing:.7px}
+  /* Subtle pipeline text background (AMOLED-safe low opacity, reacts to theme) */
+  .bg-code{
+    position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    font-family:var(--font-mono);font-size:12px;line-height:2.15;letter-spacing:1.4px;
+    color:var(--accent);opacity:.055;padding:18px;user-select:none;
+    white-space:pre-wrap;word-break:break-word;transition:color .35s ease;
+    mask-image:radial-gradient(ellipse 90% 80% at 50% 35%,#000 35%,transparent 95%);
+    -webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 35%,#000 35%,transparent 95%)
+  }
+
+  nav,main,footer{position:relative;z-index:1}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:40;background:rgba(0,0,0,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.3px}
+  .beta{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;border:1px solid var(--accent);color:var(--accent2);letter-spacing:.7px}
   .nav-links{display:flex;align-items:center;gap:20px;font-size:13px;color:var(--muted)}
-  .nav-links a:hover{color:#fff}
-  @media(max-width:720px){.nav-links{display:none}}
-  .nav-cta{padding:8px 15px;border-radius:10px;background:#fff;color:#050608;font-size:13px;font-weight:700}
-  .nav-cta:hover{background:var(--accent)}
+  .nav-links a:hover{color:var(--accent2)}
+  @media(max-width:740px){.nav-links{display:none}}
+  .nav-cta{padding:8px 15px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#000;font-size:13px;font-weight:800}
 
-  .hero{padding:68px 0 36px;text-align:center}
-  .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:12px;color:var(--muted);margin-bottom:20px}
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
-  h1{font-size:clamp(34px,6.8vw,62px);font-weight:800;letter-spacing:-2px;line-height:1.06;max-width:780px;margin:0 auto}
-  .grad{background:linear-gradient(120deg,#fff 20%,var(--accent) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero-sub{color:var(--muted);font-size:clamp(14.5px,2.1vw,17.5px);max-width:620px;margin:18px auto 28px;line-height:1.6}
+  /* Rainbow theme border animation */
+  @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+  @keyframes spin{to{--ang:360deg}}
+  body.is-rainbow .accent-border{
+    border:1.5px solid transparent;
+    background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--ang),#00F0FF,#FF003C,#FFE600,#FF6B00,#00FF66,#00F0FF) border-box;
+    animation:spin 4s linear infinite
+  }
+
+  /* Hero */
+  .hero{padding:64px 0 36px;text-align:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:12px;color:var(--accent2);margin-bottom:20px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 10px var(--accent)}
+  h1{font-size:clamp(32px,6.2vw,58px);font-weight:800;letter-spacing:-1.6px;line-height:1.08;max-width:820px;margin:0 auto}
+  .gold-txt{color:var(--accent2)}
+  .hero-sub{color:var(--muted);font-size:clamp(14.5px,2vw,17px);max-width:640px;margin:18px auto 28px;line-height:1.65}
   .cta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:12px;font-weight:700;font-size:14px;border:1px solid transparent;transition:all .18s}
-  .btn-pri{background:var(--accent);color:#030712;box-shadow:0 0 24px var(--accent-soft)}
-  .btn-pri:hover{filter:brightness(1.1);transform:translateY(-1px)}
-  .btn-sec{background:rgba(255,255,255,.04);border-color:var(--line);color:#e2e8f0}
-  .btn-sec:hover{border-color:var(--accent);color:#fff}
-  .meta{margin-top:15px;font-size:12px;color:#64748b}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 24px;border-radius:11px;font-weight:800;font-size:14px;border:1px solid transparent;transition:transform .15s,border-color .2s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-pri{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#000}
+  .btn-sec{background:var(--card);border-color:var(--accent);color:var(--accent2)}
+  .meta{margin-top:14px;font-size:12px;color:#71717A}
 
-  .proof-grid{max-width:860px;margin:42px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left}
-  @media(max-width:740px){.proof-grid{grid-template-columns:1fr}}
-  .p-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
-  .chat-mock{background:#020305;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px;min-height:132px}
-  .chat-lbl{font-size:10px;color:#64748b;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between}
-  .chat-txt{font-size:13px;color:#e2e8f0;line-height:1.55}
-  .float-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:#000;border:2px solid var(--accent);font-size:12px;font-weight:800;color:var(--accent);box-shadow:0 0 18px var(--accent-soft);margin-top:14px}
-  .term-rows{display:grid;gap:7px;font-size:12px;color:#cbd5e1}
-  .term-row{display:flex;justify-content:space-between;gap:10px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.06)}
-  .term-row span:first-child{color:#64748b}
-  .term-row b{color:#fff;font-weight:600;text-align:right}
+  /* Cards & Grids */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;transition:border-color .2s}
+  .panel:hover{border-color:var(--accent)}
+  .proof-top{max-width:880px;margin:40px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left}
+  @media(max-width:740px){.proof-top{grid-template-columns:1fr}}
 
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:56px 0}
-  .stat{background:var(--panel);padding:22px 16px;text-align:center}
-  .stat b{display:block;font-size:26px;letter-spacing:-1px;color:#fff}
-  .stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  .mini-app{background:#000;border:1px solid var(--accent);border-radius:12px;padding:14px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+  .mini-top{display:flex;justify-content:space-between;font-size:10px;color:#71717A;letter-spacing:1px}
+  .mini-txt{font-size:12.5px;color:var(--text);line-height:1.55}
+  .pill{display:inline-flex;align-items:center;gap:9px;align-self:flex-start;padding:7px 14px;border-radius:99px;background:#000;border:1.5px solid var(--accent2);color:var(--accent2);font-size:12px;font-weight:800}
 
-  section{padding:48px 0}
-  .sec-kicker{font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:8px}
-  h2{font-size:clamp(24px,4vw,38px);font-weight:800;letter-spacing:-1px;margin-bottom:10px}
-  .sec-sub{color:var(--muted);font-size:14.5px;max-width:660px;margin-bottom:24px;line-height:1.6}
-  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:15px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
-  .card:hover{border-color:var(--accent)}
-  .chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-bottom:11px}
-  .card h3{font-size:17px;margin-bottom:7px}
-  .card p{font-size:13.5px;color:var(--muted);line-height:1.6}
-  .specs{margin-top:13px;padding-top:11px;border-top:1px solid rgba(255,255,255,.06);font-size:11.5px;color:#cbd5e1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .spec-rows{display:grid;gap:8px;font-size:12px}
+  .spec-row{display:flex;justify-content:space-between;gap:12px;padding-bottom:7px;border-bottom:1px solid #1A1A1F}
+  .spec-row:last-child{border-bottom:none;padding-bottom:0}
+  .spec-row span:first-child{color:#8E8E98;flex-shrink:0}
+  .spec-row b{color:var(--text);font-weight:600;text-align:right;line-height:1.4}
 
-  .split{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-  @media(max-width:740px){.split{grid-template-columns:1fr}}
-  .checklist{list-style:none;display:grid;gap:10px;font-size:13px;color:#cbd5e1}
-  .checklist li{display:flex;gap:10px;align-items:flex-start}
-  .chk{color:#00ff66;font-weight:900}
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:48px 0}
+  .stat{background:var(--card);padding:20px 16px;text-align:center}
+  .stat b{display:block;font-size:24px;color:var(--accent2);letter-spacing:-.5px}
+  .stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
 
-  .swatches{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
-  .sw{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer}
+  /* Sections */
+  section{padding:44px 0}
+  .kicker{font-size:11px;font-weight:800;color:var(--accent2);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:7px}
+  h2{font-size:clamp(24px,3.8vw,36px);font-weight:800;letter-spacing:-1px;margin-bottom:10px}
+  .sub{color:var(--muted);font-size:14.5px;max-width:680px;margin-bottom:22px;line-height:1.65}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:740px){.grid2{grid-template-columns:1fr}}
+  .chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent2);border:1px solid var(--line);margin-bottom:10px}
+  .panel h3{font-size:17px;margin-bottom:7px;color:#fff}
+  .panel p{font-size:13.5px;color:var(--muted);line-height:1.6}
+  .foot-spec{margin-top:12px;padding-top:10px;border-top:1px solid #1C1C22;font-size:11.5px;color:var(--accent2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+
+  /* Real Proof Screenshots */
+  .shot-box{background:#000;border:1px dashed var(--accent);border-radius:12px;overflow:hidden;min-height:240px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
+  .shot-box img{width:100%;height:auto;display:block;border-radius:8px}
+  .shot-ph{font-size:12px;color:#8E8E98;line-height:1.6;max-width:300px}
+  .shot-ph b{color:var(--accent2);display:block;margin-bottom:6px;font-size:13px}
+  .shot-cap{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+
+  /* Macros */
+  .macro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+  .macro-ex{background:#000;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .macro-ex span:first-child{color:var(--muted)}
+  .macro-ex b{color:var(--accent2)}
+
+  /* Themes & Font Switcher */
+  .swatches{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+  .sw{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:#000;color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
   .sw i{width:11px;height:11px;border-radius:50%;display:block}
-  .sw.on,.sw:hover{border-color:var(--accent);color:#fff;background:var(--panel2)}
+  .sw.on,.sw:hover{border-color:var(--accent2);color:var(--accent2);background:var(--card2)}
 
-  .faq{display:grid;gap:10px;max-width:780px}
-  details{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 19px}
+  .list{list-style:none;display:grid;gap:9px;font-size:13px;color:#D4D4D8;margin-top:10px}
+  .list li{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+  .tick{color:var(--accent2);font-weight:900}
+
+  /* FAQ */
+  .faq{display:grid;gap:10px;max-width:800px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 18px}
   details[open]{border-color:var(--accent)}
   summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
   summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";color:var(--accent);font-size:19px}
+  summary::after{content:"+";color:var(--accent2);font-size:19px}
   details[open] summary::after{content:"−"}
   details p{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.65}
-  details a{color:var(--accent);text-decoration:underline}
+  details a{color:var(--accent2);text-decoration:underline}
 
-  .end-cta{text-align:center;margin:28px 0 54px;padding:48px 20px;border-radius:20px;background:radial-gradient(ellipse 70% 80% at 50% 0%,var(--glow),transparent 70%),var(--panel);border:1px solid var(--line)}
-  .end-cta p{color:var(--muted);margin:10px auto 22px;max-width:520px;font-size:14.5px}
+  /* Bottom CTA */
+  .end-cta{text-align:center;margin:28px 0 50px;padding:44px 20px;border-radius:18px;background:var(--card);border:1px solid var(--accent)}
+  .end-cta p{color:var(--muted);margin:10px auto 22px;max-width:540px;font-size:14.5px;line-height:1.6}
 
-  footer{border-top:1px solid var(--line);padding:40px 0 50px;font-size:12.5px;color:var(--muted)}
+  footer{border-top:1px solid var(--line);padding:38px 0 48px;font-size:12.5px;color:var(--muted);background:#000}
   .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:24px}
   @media(max-width:740px){.foot-grid{grid-template-columns:1fr 1fr}}
-  .foot-grid h4{font-size:11.5px;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+  .foot-grid h4{font-size:11px;color:var(--accent2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
   .foot-grid ul{list-style:none;display:grid;gap:7px}
-  .foot-grid a:hover{color:#fff}
-  .foot-bot{margin-top:28px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06);font-size:12px;color:#64748b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .foot-grid a:hover{color:var(--accent2)}
+  .foot-bot{margin-top:26px;padding-top:16px;border-top:1px solid #1A1A1F;font-size:12px;color:#71717A;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 </style>
 </head>
 <body>
 
+<div class="bg-code" id="bgCode" aria-hidden="true"></div>
+
 <nav>
   <div class="nav-in">
     <a class="brand" href="#">
-      <svg width="26" height="26" viewBox="0 0 108 108" aria-hidden="true">
-        <path fill="#07131a" d="M54,12 L90,33 L54,54 L18,33 Z"/>
-        <path fill="#14060e" d="M18,33 L54,54 L54,96 L18,75 Z"/>
-        <path fill="#06140d" d="M90,33 L54,54 L54,96 L90,75 Z"/>
-        <path stroke="#ffe600" stroke-width="5" stroke-linecap="round" fill="none" d="M54,12 L90,33"/>
-        <path stroke="#00ff66" stroke-width="5" stroke-linecap="round" fill="none" d="M90,33 L90,75"/>
-        <path stroke="#00f0ff" stroke-width="5" stroke-linecap="round" fill="none" d="M90,75 L54,96"/>
-        <path stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none" d="M54,96 L18,75"/>
-        <path stroke="#ff003c" stroke-width="5" stroke-linecap="round" fill="none" d="M18,75 L18,33"/>
-        <path stroke="#ff6b00" stroke-width="5" stroke-linecap="round" fill="none" d="M18,33 L54,12"/>
-        <path stroke="#00f0ff" stroke-width="5" stroke-linecap="round" fill="none" d="M24,54 C30,36 39,36 45,54"/>
-        <path stroke="#ffe600" stroke-width="5" stroke-linecap="round" fill="none" d="M45,54 C51,72 57,72 63,54"/>
-        <path stroke="#ff003c" stroke-width="5" stroke-linecap="round" fill="none" d="M63,54 C69,36 78,36 84,54"/>
+      <svg id="brandSvg" width="26" height="26" viewBox="0 0 108 108" aria-hidden="true">
+        <path fill="#14110A" d="M54,12 L90,33 L54,54 L18,33 Z"/>
+        <path fill="#0B0A07" d="M18,33 L54,54 L54,96 L18,75 Z"/>
+        <path fill="#100E08" d="M90,33 L54,54 L54,96 L90,75 Z"/>
+        <path class="hexEdge" stroke="#D4AF37" stroke-width="5" stroke-linecap="round" fill="none" d="M54,12 L90,33"/>
+        <path class="hexEdge" stroke="#F5C542" stroke-width="5" stroke-linecap="round" fill="none" d="M90,33 L90,75"/>
+        <path class="hexEdge" stroke="#B8891E" stroke-width="5" stroke-linecap="round" fill="none" d="M90,75 L54,96"/>
+        <path class="hexEdge" stroke="#D4AF37" stroke-width="5" stroke-linecap="round" fill="none" d="M54,96 L18,75"/>
+        <path class="hexEdge" stroke="#F5C542" stroke-width="5" stroke-linecap="round" fill="none" d="M18,75 L18,33"/>
+        <path class="hexEdge" stroke="#D4AF37" stroke-width="5" stroke-linecap="round" fill="none" d="M18,33 L54,12"/>
+        <path class="hexWave" stroke="#F5C542" stroke-width="4.5" stroke-linecap="round" fill="none" d="M24,54 C30,36 39,36 45,54 C51,72 57,72 63,54 C69,36 78,36 84,54"/>
       </svg>
-      HexTalk <span class="beta-tag">PUBLIC BETA</span>
+      HexTalk <span class="beta">PUBLIC BETA</span>
     </a>
     <div class="nav-links">
-      <a href="#compatible">Compatible</a>
+      <a href="#proof">Real Proof</a>
+      <a href="#macros">Macros</a>
       <a href="#engines">Engines</a>
-      <a href="#desktop">Desktop</a>
       <a href="#themes">Themes</a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/Ambitious-Reactor/HexTalk" target="_blank" rel="noopener">Source</a>
@@ -137,193 +182,219 @@
   </div>
 </nav>
 
-<div class="wrap">
+<main class="wrap">
   <header class="hero">
-    <div class="badge"><span class="dot"></span> Public Beta · Intentionally minimal for maximum compatibility</div>
-    <h1>Zero UI bloat.<br><span class="grad">100% offline dictation.</span></h1>
-    <p class="hero-sub">Built on a Toshiba C640 and a Realme 8. While other dictation apps waste 1–2 GB of RAM just rendering fancy interfaces, HexTalk keeps its UI bare, native, and light — so every megabyte goes to local AI accuracy instead.</p>
+    <div class="eyebrow"><span class="dot"></span> AMOLED Black &amp; Gold · 100% Offline · Public Beta</div>
+    <h1>Built &amp; tested on a <span class="gold-txt">Toshiba C640 and Realme 8.</span></h1>
+    <p class="hero-sub">Other dictation apps charge $30–$40/month to upload your voice and burn 1–2 GB of RAM on bloated UIs. HexTalk runs NVIDIA Parakeet, Moonshine, and Vosk straight on your device in true AMOLED black &amp; gold — clean contrast, easy on the eyes, battery-saving, no flashy "neon toy" look.</p>
     <div class="cta-row">
-      <a class="btn btn-pri" href="https://github.com/Ambitious-Reactor/HexTalk/releases/latest">Download APK (Free)</a>
+      <a class="btn btn-pri" href="https://github.com/Ambitious-Reactor/HexTalk/releases/latest">Download APK ($0)</a>
       <a class="btn btn-sec" href="https://github.com/Ambitious-Reactor/HexTalk" target="_blank" rel="noopener">Audit Source Code</a>
     </div>
-    <div class="meta">$0 forever · Android 8.0+ (ARM64) · ~50–120 MB unpacked · Source-available</div>
+    <div class="meta">$0 forever · Android 8.0+ (ARM64) · ~50–120 MB unpacked · Airplane Mode verified</div>
 
-    <div class="proof-grid">
-      <div class="p-card">
-        <div>
-          <div class="sec-kicker" style="margin-bottom:6px">What You Actually Use</div>
-          <p style="font-size:13px;color:var(--muted)">You open the settings screen once, tap <b>Float</b>, and live inside this lightweight pill over any app.</p>
-        </div>
-        <div class="chat-mock mono">
-          <div class="chat-lbl"><span>ANY CHAT / NOTES APP</span><span style="color:#00ff66">● OFFLINE</span></div>
-          <div class="chat-txt">Drafting straight in Airplane Mode — auto-inserted right at my cursor, zero cloud upload.</div>
-          <div class="float-pill">⬡ MIC &nbsp;×</div>
+    <div class="proof-top">
+      <div class="panel accent-border">
+        <div class="kicker">How HexTalk Runs in the Background</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Open the app once, tap <b>Float</b>, and dictate straight into any chat, browser, or notes box — zero cloud connection.</p>
+        <div class="mini-app mono">
+          <div class="mini-top"><span>ACTIVE TEXT FIELD</span><span style="color:var(--accent2)">0.00 KB/s · OFFLINE</span></div>
+          <div class="mini-txt">PCM 16kHz → 25s Disk Chunk → Parakeet INT8 → Auto-Paste at cursor → Temp file purged.</div>
+          <div class="pill">⬡ MIC &nbsp;×</div>
         </div>
       </div>
 
-      <div class="p-card mono">
-        <div class="sec-kicker" style="margin-bottom:2px">Honest Hardware Spec Card</div>
-        <div class="term-rows">
-          <div class="term-row"><span>App Size</span><b>~50–120 MB unpacked</b></div>
-          <div class="term-row"><span>RAM Mode Usage</span><b>~320MB to 4GB+ Adjustable and for Parakeet Models on Compleetly Ram- High Ram usage (As more the Talking time more Ram Usage so Thats why Disk Mode recommended for Non-Flagship Casual/Normal Devices (10 GB+ device rec.)</b></div>
-          <div class="term-row"><span>Disk-Chunk Mode</span><b>6 GB bare min · 8 GB+ smooth</b></div>
-          <div class="term-row"><span>Engines</span><b>Parakeet · Moonshine · Vosk</b></div>
-          <div class="term-row"><span>Desktop Roadmap</span><b>Linux → Windows → macOS</b></div>
-          <div class="term-row"><span>Cloud Uploads</span><b>0 bytes</b></div>
+      <div class="panel accent-border mono">
+        <div class="kicker">Hardware Spec Card</div>
+        <div class="spec-rows" style="margin-top:8px">
+          <div class="spec-row"><span>App Size</span><b>~50–120 MB unpacked (ARM64)</b></div>
+          <div class="spec-row"><span>RAM Mode Usage</span><b>~2.4 GB base (scales with recording length — use 25s Disk-Chunk Mode on 6–8 GB devices for long dictation).</b></div>
+          <div class="spec-row"><span>Dictionary</span><b>479,000-word offline English dictionary</b></div>
+          <div class="spec-row"><span>Engines</span><b>Parakeet · Moonshine · Vosk</b></div>
+          <div class="spec-row"><span>Desktop Roadmap</span><b>Linux → Windows → macOS</b></div>
+          <div class="spec-row"><span>Cloud Uploads</span><b>0 bytes</b></div>
         </div>
       </div>
     </div>
   </header>
 
   <div class="stats">
-    <div class="stat"><b>95–97%</b><span>Offline accuracy (Parakeet INT8)</span></div>
-    <div class="stat"><b>$0</b><span>No subscriptions or accounts</span></div>
-    <div class="stat"><b>~2.4 GB</b><span>RAM Mode actual usage</span></div>
-    <div class="stat"><b>479k</b><span>Built-in English dictionary</span></div>
-    <div class="stat"><b>0 B</b><span>Audio sent to our servers</span></div>
+    <div class="stat"><b>~95–97%</b><span>Overall offline accuracy (~99% at normal speaking pace out of the box)</span></div>
+    <div class="stat"><b>$0</b><span>Free forever, no accounts or ads</span></div>
+    <div class="stat"><b>479,000</b><span>Words in offline English dictionary</span></div>
+    <div class="stat"><b>0.00 KB/s</b><span>Cloud traffic while dictating</span></div>
   </div>
 
-  <section id="compatible">
-    <div class="sec-kicker">Why the UI Looks Simple On Purpose</div>
-    <h2>Built to be compatible — not flashy.</h2>
-    <p class="sec-sub">You shouldn't need a flagship just to dictate a sentence offline. Heavy UI frameworks and animations routinely burn 1–2 GB of RAM before transcription even starts. HexTalk intentionally strips that out so real low- and mid-range hardware can actually run local speech models.</p>
-    <div class="split">
-      <div class="card">
-        <h3>Public Beta — Core Features Frozen</h3>
-        <ul class="checklist" style="margin-top:12px">
-          <li><span class="chk">✓</span><span>All core offline engines &amp; floating auto-paste are live now.</span></li>
-          <li><span class="chk">✓</span><span>479k spell-fixer + Tech, Author &amp; Engineering packs included.</span></li>
-          <li><span class="chk">✓</span><span>Custom macros, spoken punctuation (comma, period, backspace, undo last), crash-proof drafts &amp; .txt export.</span></li>
-          <li><span class="chk">✓</span><span>One-tap <b>×</b> closes the pill; swiping HexTalk away auto-stops it.</span></li>
-        </ul>
+  <!-- Real Proof Section -->
+  <section id="proof">
+    <div class="kicker">Real Proof — No Voice Required</div>
+    <h2>Straight from a Realme 8 in Airplane Mode.</h2>
+    <p class="sub">No synthetic mockups hiding behind hype. These slots display real cropped screenshots (plus an optional silent 6–10s GIF) straight from the device.</p>
+    <div class="grid2">
+      <div class="panel accent-border">
+        <div class="shot-box">
+          <img src="assets/pill-proof.png" alt="HexTalk black and gold floating pill in Airplane Mode at 0.00 KB/s" loading="lazy"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div class="shot-ph" style="display:none">
+            <b>Screenshot 1: Floating Pill + 0.00 KB/s</b>
+            Upload your cropped screenshot to<br><span class="mono">docs/assets/pill-proof.png</span><br>Showing the black &amp; gold pill over an active text box with Airplane Mode or 0.00 KB/s visible.
+          </div>
+        </div>
+        <div class="shot-cap"><b>1. Black &amp; Gold Floating Pill</b> — running over an active text box with Airplane Mode / <span class="mono">0.00 KB/s</span> visible.</div>
       </div>
-      <div class="card">
-        <h3>Privacy First &amp; Honest Network Use</h3>
-        <ul class="checklist" style="margin-top:12px">
-          <li><span class="chk">✓</span><span>No telemetry, no analytics SDKs, no remote voice servers.</span></li>
-          <li><span class="chk">→</span><span>Source-available so you can audit every line yourself.</span></li>
-          <li><span class="chk">→</span><span>Internet only runs when <b>you</b> download a model (Hugging Face / GitHub / AlphaCephei) or tap <i>Check for Updates</i>.</span></li>
-          <li><span class="chk">→</span><span>Zero bloatware — leaves your RAM free for the AI model.</span></li>
-        </ul>
+
+      <div class="panel accent-border">
+        <div class="shot-box">
+          <img src="assets/macros-proof.png" alt="HexTalk Custom Macros dialog showing fast word replacements" loading="lazy"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div class="shot-ph" style="display:none">
+            <b>Screenshot 2: Custom Macros Screen</b>
+            Upload your cropped screenshot to<br><span class="mono">docs/assets/macros-proof.png</span><br>Showing how quick it is to add custom word fixes.
+          </div>
+        </div>
+        <div class="shot-cap"><b>2. Custom Macros Dialog</b> — add names, slang, or tech terms in seconds right inside the app.</div>
+      </div>
+    </div>
+
+    <div class="panel accent-border" style="margin-top:14px">
+      <div class="shot-box" style="min-height:110px">
+        <img src="assets/demo.gif" alt="Silent 6-10s HexTalk Airplane Mode screen capture" loading="lazy"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <div class="shot-ph" style="display:none;max-width:520px">
+          <b>Optional: Silent 6–10s Airplane Mode GIF</b>
+          Convert a short screen capture to GIF and upload it to <span class="mono">docs/assets/demo.gif</span> — it will auto-display right here.
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- Custom Macros & Accuracy -->
+  <section id="macros">
+    <div class="kicker">Real-World Accuracy &amp; Custom Macros</div>
+    <h2>~95–97% overall. ~99% at a normal speaking pace.</h2>
+    <div class="panel accent-border">
+      <h3>Custom Macros — lock in ~99% accuracy</h3>
+      <p style="margin-top:6px">Takes 2 minutes to add names, slang, or tech terms you commonly use — locks in ~99% accuracy automatically. Works across NVIDIA Parakeet, Moonshine, and Vosk, paired with the built-in <b>479,000-word offline English dictionary</b> and spoken punctuation (<code>comma</code>, <code>period</code>, <code>backspace</code>, <code>undo last</code>).</p>
+      <div class="macro-grid mono">
+        <div class="macro-ex"><span>"get up"</span><b>→ GitHub</b></div>
+        <div class="macro-ex"><span>"turmux"</span><b>→ Termux</b></div>
+        <div class="macro-ex"><span>"arrow right"</span><b>→ -&gt;</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Engines -->
   <section id="engines">
-    <div class="sec-kicker">Local Speech Engines</div>
+    <div class="kicker">Local Speech Engines</div>
     <h2>Pick your engine. Keep your RAM.</h2>
-    <p class="sec-sub">Choose real-time speed or heavy accuracy — and delete any unused model anytime to reclaim storage.</p>
+    <p class="sub">Models download only when you pick them (with pause, background download, and resume), and delete individually anytime.</p>
     <div class="grid3">
-      <div class="card">
-        <span class="chip">Highest Accuracy</span>
-        <h3>NVIDIA Parakeet-TDT</h3>
-        <p><b>INT8</b> (~661 MB) runs in <b>25s Disk-Chunk Mode</b> on 6 GB bare min (8 GB+ smooth). <b>RAM Mode</b> uses <b>~2.4 GB RAM</b> — 10 GB+ device RAM recommended for smooth multitasking. Full <b>FP32</b> (~2.4 GB download) targets 16–24 GB hardware.</p>
-        <div class="specs mono"><span>~2.4 GB used · 10 GB+ multitask</span><span>CC-BY-4.0</span></div>
+      <div class="panel accent-border">
+        <span class="chip">Daily Sweet Spot · INT8</span>
+        <h3>NVIDIA Parakeet INT8 vs. FP32</h3>
+        <p><b>INT8 (~661 MB)</b> is the daily sweet spot — ~95–97% overall (~99% normal pace) with no overheating or 2.4 GB download, using 25s Disk-Chunk Mode on 6–8 GB RAM. <b>FP32 (~2.4 GB)</b> is only for 16–24 GB hardware.</p>
+        <div class="foot-spec mono"><span>6 GB+ Disk / ~2.4 GB RAM base</span><span>CC-BY-4.0</span></div>
       </div>
-      <div class="card">
-        <span class="chip">Default Streaming</span>
+      <div class="panel accent-border">
+        <span class="chip">Fast Mobile Streaming</span>
         <h3>Moonshine Voice</h3>
-        <p>Fast low-RAM English streaming built for mobile CPUs. Live self-correcting transcripts appear as you talk with minimal battery draw.</p>
-        <div class="specs mono"><span>~245 MB · Real-time</span><span>MIT</span></div>
+        <p>Low-RAM real-time English streaming built for phone CPUs. Words appear live as you speak with minimal battery draw and instant stop.</p>
+        <div class="foot-spec mono"><span>~245 MB · Real-time</span><span>MIT</span></div>
       </div>
-      <div class="card">
+      <div class="panel accent-border">
         <span class="chip">Multi-Language</span>
         <h3>Vosk Acoustic Packs</h3>
-        <p>Where HexTalk started. Lightweight optional offline packs for Hindi, Spanish, French, German &amp; Japanese with upfront accuracy notices.</p>
-        <div class="specs mono"><span>~39–48 MB each</span><span>Apache-2.0</span></div>
+        <p>Where HexTalk started. Lightweight optional offline packs for Hindi, Spanish, French, German &amp; Japanese with upfront accuracy warnings.</p>
+        <div class="foot-spec mono"><span>~39–48 MB each</span><span>Apache-2.0</span></div>
       </div>
     </div>
   </section>
 
-  <section id="desktop">
-    <div class="sec-kicker">Desktop Roadmap</div>
-    <h2>Android today. Desktop next.</h2>
-    <p class="sec-sub">Bringing the exact same zero-bloat, 100% offline speech stack to PCs — rolled out in order:</p>
-    <div class="grid3">
-      <div class="card">
-        <span class="chip">1st Priority</span>
-        <h3>Linux</h3>
-        <p>First desktop target — tested on lightweight distros like antiX on older hardware (Toshiba C640).</p>
-      </div>
-      <div class="card">
-        <span class="chip">2nd</span>
-        <h3>Windows</h3>
-        <p>Planned right after the Linux desktop release using the same local ONNX runtime pipeline.</p>
-      </div>
-      <div class="card">
-        <span class="chip">3rd</span>
-        <h3>macOS</h3>
-        <p>Planned after Linux and Windows builds are stable.</p>
-      </div>
-    </div>
-  </section>
-
+  <!-- Why AMOLED Black & Gold + Interactive Theme Switcher -->
   <section id="themes">
-    <div class="sec-kicker">Next Update Preview</div>
-    <h2>Custom Themes — build &amp; share your own.</h2>
-    <p class="sec-sub">Core features are frozen for Public Beta so stability comes first. In the <b>next update</b>, HexTalk adds 100% custom user-made themes — build your own colors, load themes from anywhere, and keep the zero-bloat speed. Preview accent vibes live below:</p>
-    <div class="swatches">
-      <button class="sw on" data-c="#00e5ff" data-g="rgba(0,229,255,.16)"><i style="background:#00e5ff"></i>Neon Cyan</button>
-      <button class="sw" data-c="#ff003c" data-g="rgba(255,0,60,.18)"><i style="background:#ff003c"></i>Crimson</button>
-      <button class="sw" data-c="#ffe600" data-g="rgba(255,230,0,.14)"><i style="background:#ffe600"></i>Solar Gold</button>
-      <button class="sw" data-c="#00ff66" data-g="rgba(0,255,102,.14)"><i style="background:#00ff66"></i>Emerald</button>
-      <button class="sw" data-c="#ff6b00" data-g="rgba(255,107,0,.16)"><i style="background:#ff6b00"></i>Ember</button>
-      <button class="sw" data-c="#a855f7" data-g="rgba(168,85,247,.18)"><i style="background:#a855f7"></i>Violet</button>
+    <div class="kicker">Flagship Look &amp; Live Theme Switcher</div>
+    <h2>Designed for AMOLED screens.</h2>
+    <p class="sub"><b>AMOLED Black &amp; Gold</b> is the default flagship look — true <code>#000000</code> pixels turn off to save battery, high contrast is easy on the eyes, and it drops the flashy "neon toy" look. Full custom user themes are coming next update. Try HexTalk's live themes &amp; fonts below (also updates the faint pipeline text in the background):</p>
+    <div class="swatches" id="themeSwatches">
+      <button class="sw on" data-id="gold" data-a="#D4AF37" data-a2="#F5C542" data-l="#262218" data-s="rgba(212,175,55,.12)"><i style="background:#D4AF37"></i>AMOLED Black &amp; Gold (Default)</button>
+      <button class="sw" data-id="rainbow" data-a="#00F0FF" data-a2="#FFE600" data-l="#1E293B" data-s="rgba(0,240,255,.12)"><i style="background:linear-gradient(135deg,#00F0FF,#FF003C,#FFE600,#00FF66)"></i>Rainbow Neon</button>
+      <button class="sw" data-id="cyan" data-a="#00E5FF" data-a2="#38BDF8" data-l="#132530" data-s="rgba(0,229,255,.12)"><i style="background:#00E5FF"></i>Cyber Cyan</button>
+      <button class="sw" data-id="crimson" data-a="#FF003C" data-a2="#FF4D6D" data-l="#30131C" data-s="rgba(255,0,60,.12)"><i style="background:#FF003C"></i>Crimson</button>
+      <button class="sw" data-id="emerald" data-a="#00FF66" data-a2="#4ADE80" data-l="#122B1B" data-s="rgba(0,255,102,.12)"><i style="background:#00FF66"></i>Emerald</button>
+      <button class="sw" data-id="ember" data-a="#FF6B00" data-a2="#FF9A3D" data-l="#301E12" data-s="rgba(255,107,0,.12)"><i style="background:#FF6B00"></i>Ember</button>
+      <button class="sw" data-id="violet" data-a="#A855F7" data-a2="#C084FC" data-l="#231630" data-s="rgba(168,85,247,.12)"><i style="background:#A855F7"></i>Violet</button>
+    </div>
+    <div class="swatches" id="fontSwatches" style="margin-top:10px">
+      <button class="sw on" data-f="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Clean Sans</button>
+      <button class="sw" data-f="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">Monospace</button>
+      <button class="sw" data-f="Georgia,Cambria,Times New Roman,serif">Editorial Serif</button>
     </div>
   </section>
 
+  <!-- Desktop Roadmap -->
+  <section id="desktop">
+    <div class="kicker">Desktop Roadmap</div>
+    <h2>Android today. Desktop next.</h2>
+    <div class="grid3" style="margin-top:14px">
+      <div class="panel accent-border"><span class="chip">1st</span><h3>Linux</h3><p>Tested on lightweight distros like antiX running on the Toshiba C640.</p></div>
+      <div class="panel accent-border"><span class="chip">2nd</span><h3>Windows</h3><p>Planned right after Linux using the same local ONNX speech stack.</p></div>
+      <div class="panel accent-border"><span class="chip">3rd</span><h3>macOS</h3><p>Planned once Linux and Windows desktop builds are stable.</p></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
   <section id="faq">
-    <div class="sec-kicker">FAQ</div>
-    <h2>Straight answers.</h2>
-    <div class="faq" style="margin-top:18px">
+    <div class="kicker">Real Questions, Honest Answers</div>
+    <h2>Before you install.</h2>
+    <div class="faq" style="margin-top:14px">
       <details open>
-        <summary>Does Parakeet RAM Mode really use 10–12 GB of RAM?</summary>
-        <p>No! RAM Mode uses only <b>~2.4 GB of RAM</b>. We recommend a <b>10 GB+ device</b> purely so you have plenty of headroom left for Android and multitasking with other apps open.</p>
+        <summary>Why the Toshiba C640 &amp; Realme 8 focus?</summary>
+        <p>HexTalk was built and tested on older everyday hardware instead of flagship studio rigs. Keeping the UI lightweight in true AMOLED black &amp; gold saves battery, stays easy on the eyes, and leaves your RAM open for local AI models.</p>
       </details>
       <details>
-        <summary>Why is the main app screen plain instead of heavily animated?</summary>
-        <p>Intentional compatibility. Built on older hardware (Toshiba C640 &amp; Realme 8). Other dictation apps burn 1–2 GB of RAM on UI bloat alone — HexTalk saves every megabyte for the local AI engine. Full custom themes arrive next update while staying ultra-light.</p>
+        <summary>Why choose INT8 instead of FP32?</summary>
+        <p>INT8 (~661 MB) is the daily sweet spot — ~95–97% overall (~99% at a normal speaking pace out of the box) without overheating or downloading 2.4 GB. FP32 is only worth trying on 16–24 GB hardware.</p>
       </details>
       <details>
-        <summary>Where should I download HexTalk?</summary>
-        <p>Only from official <a href="https://github.com/Ambitious-Reactor/HexTalk/releases/latest">GitHub Releases</a> (track updates automatically with Obtainium). Never download random reuploads.</p>
+        <summary>Does RAM Mode work on a 6–8 GB phone?</summary>
+        <p>RAM Mode uses ~2.4 GB base and scales with recording length, so 10 GB+ device RAM is recommended for multitasking. On 6–8 GB phones, use <b>25s Disk-Chunk Mode</b> for long dictation so Android doesn't kill the app.</p>
       </details>
       <details>
         <summary>Why does Android show "Restricted setting" on Accessibility?</summary>
-        <p>Android 13+ locks Accessibility for APKs installed outside a store until approved once: open <b>☰ Menu → Setup → App Info</b> → tap <b>⋮</b> → <b>Allow restricted settings</b>, then enable <b>HexTalk</b> in Accessibility Settings.</p>
+        <p>Android 13+ locks Accessibility for sideloaded APKs until approved once. Open your phone's <b>Settings → Apps → HexTalk → ⋮ → Allow restricted settings</b>, then toggle HexTalk on inside Accessibility Settings.</p>
       </details>
       <details>
         <summary>What license covers HexTalk?</summary>
-        <p>Original HexTalk code uses <a href="https://github.com/Ambitious-Reactor/HexTalk/blob/master/LICENSE">HNCSL v1.3</a> (Source-Available: free personal use, auditing &amp; private tweaks; no commercial use or redistribution). Third-party engines (NVIDIA Parakeet, Sherpa-ONNX, Moonshine, Vosk) retain their upstream licenses — see <a href="https://github.com/Ambitious-Reactor/HexTalk/blob/master/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.</p>
+        <p>Original HexTalk code is Source-Available under <a href="https://github.com/Ambitious-Reactor/HexTalk/blob/master/LICENSE">HNCSL v1.3</a> (free personal use, auditing &amp; private tweaks; no commercial use or redistribution). Third-party engines (NVIDIA Parakeet, Sherpa-ONNX, Moonshine, Vosk) keep their upstream licenses — see <a href="https://github.com/Ambitious-Reactor/HexTalk/blob/master/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.</p>
       </details>
     </div>
   </section>
 
   <div class="end-cta">
-    <h2>Go on. It’s $0.</h2>
-    <p>Compatible, private, offline voice-to-text built for real-world hardware.</p>
+    <h2>Test it in Airplane Mode yourself.</h2>
+    <p>Download the APK, grab Parakeet INT8 on Wi-Fi, turn off data, and dictate straight into any app — $0 forever.</p>
     <div class="cta-row">
       <a class="btn btn-pri" href="https://github.com/Ambitious-Reactor/HexTalk/releases/latest">Download APK</a>
       <a class="btn btn-sec" href="https://github.com/Ambitious-Reactor/HexTalk/issues">Report an Issue</a>
     </div>
-    <div class="meta">Android 8.0+ · ARM64 · ~50–120 MB unpacked · Public Beta</div>
+    <div class="meta">Android 8.0+ · ARM64 · ~50–120 MB unpacked · Source-Available (HNCSL v1.3)</div>
   </div>
-</div>
+</main>
 
 <footer>
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <div class="brand" style="margin-bottom:8px">HexTalk</div>
-        <p style="font-size:12px;max-width:260px">100% offline, compatible neon voice-to-text floating pill for Android by Ambitious-Reactor.</p>
+        <div class="brand" style="margin-bottom:8px;color:var(--accent2)">HexTalk</div>
+        <p style="font-size:12.5px;max-width:270px;line-height:1.55">AMOLED black &amp; gold offline voice-to-text floating pill for Android by Ambitious-Reactor.</p>
       </div>
       <div>
         <h4>Product</h4>
         <ul>
           <li><a href="https://github.com/Ambitious-Reactor/HexTalk/releases/latest">Download APK</a></li>
-          <li><a href="#compatible">Compatible</a></li>
+          <li><a href="#proof">Real Proof</a></li>
+          <li><a href="#macros">Custom Macros</a></li>
           <li><a href="#engines">Engines</a></li>
-          <li><a href="#desktop">Desktop</a></li>
         </ul>
       </div>
       <div>
@@ -331,7 +402,7 @@
         <ul>
           <li><a href="https://github.com/Ambitious-Reactor/HexTalk">GitHub Repo</a></li>
           <li><a href="https://github.com/Ambitious-Reactor/HexTalk/issues">Issues</a></li>
-          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#desktop">Desktop Roadmap</a></li>
         </ul>
       </div>
       <div>
@@ -350,16 +421,48 @@
 </footer>
 
 <script>
-  document.querySelectorAll('.sw').forEach(b=>{
-    b.addEventListener('click',()=>{
-      document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));
-      b.classList.add('on');
-      const r=document.documentElement.style;
-      r.setProperty('--accent',b.dataset.c);
-      r.setProperty('--glow',b.dataset.g);
-      r.setProperty('--accent-soft',b.dataset.g);
-    });
-  });
+  // Fill subtle background typography showing how HexTalk works under the hood
+  const bg = document.getElementById('bgCode');
+  const snippet = 'PCM_16KHZ -> 25S_DISK_CHUNK -> SHERPA_ONNX_STATIC -> PARAKEET_INT8 -> 479000_WORD_DICT -> CUSTOM_MACROS -> ACTION_PASTE -> PURGE_TEMP_PCM   //   0.00 KB/S CLOUD   //   MOONSHINE_STREAMING   //   VOSK_OFFLINE   //   TOSHIBA_C640 + REALME_8   //   HEXTALK   ';
+  bg.textContent = snippet.repeat(26);
+
+  const root = document.documentElement.style;
+  const edges = document.querySelectorAll('#brandSvg .hexEdge');
+  const wave = document.querySelector('#brandSvg .hexWave');
+  const rainbowCols = ['#FFE600','#00FF66','#00F0FF','#38BDF8','#FF003C','#FF6B00'];
+  const goldCols = ['#D4AF37','#F5C542','#B8891E','#D4AF37','#F5C542','#D4AF37'];
+
+  function applyTheme(btn, save){
+    document.querySelectorAll('#themeSwatches .sw').forEach(x => x.classList.remove('on'));
+    btn.classList.add('on');
+    const id = btn.dataset.id;
+    root.setProperty('--accent', btn.dataset.a);
+    root.setProperty('--accent2', btn.dataset.a2);
+    root.setProperty('--line', btn.dataset.l);
+    root.setProperty('--accent-soft', btn.dataset.s);
+    document.body.classList.toggle('is-rainbow', id === 'rainbow');
+    edges.forEach((e, i) => e.setAttribute('stroke', id === 'rainbow' ? rainbowCols[i] : (id === 'gold' ? goldCols[i] : btn.dataset.a)));
+    wave.setAttribute('stroke', id === 'rainbow' ? '#00F0FF' : btn.dataset.a2);
+    if (save) try { localStorage.setItem('ht_theme', id); } catch (_) {}
+  }
+
+  document.querySelectorAll('#themeSwatches .sw').forEach(btn => btn.addEventListener('click', () => applyTheme(btn, true)));
+  document.querySelectorAll('#fontSwatches .sw').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('#fontSwatches .sw').forEach(x => x.classList.remove('on'));
+    btn.classList.add('on');
+    root.setProperty('--font-ui', btn.dataset.f);
+    try { localStorage.setItem('ht_font', btn.dataset.f); } catch (_) {}
+  }));
+
+  try {
+    const savedT = localStorage.getItem('ht_theme');
+    if (savedT) { const b = document.querySelector('#themeSwatches .sw[data-id="' + savedT + '"]'); if (b) applyTheme(b, false); }
+    const savedF = localStorage.getItem('ht_font');
+    if (savedF) {
+      root.setProperty('--font-ui', savedF);
+      document.querySelectorAll('#fontSwatches .sw').forEach(x => x.classList.toggle('on', x.dataset.f === savedF));
+    }
+  } catch (_) {}
 </script>
 </body>
 </html>
